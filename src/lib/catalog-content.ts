@@ -4,7 +4,7 @@ export interface BookingQuestion { key: string; label: string; type: "text" | "s
 
 const QUESTIONS: Record<string, BookingQuestion[]> = {
   "income-tax": [
-    { key: "assessment_year", label: "Assessment year", type: "select", options: ["AY 2026-27 (FY 2025-26)", "AY 2025-26 (FY 2024-25)", "AY 2027-28 (FY 2026-27)", "Other"], required: true },
+    { key: "assessment_year", label: "Year of income", type: "select", options: ["FY 2025-26 (AY 2026-27) – return due in 2026", "Tax Year 2026-27 (new Income-tax Act, 2025)", "FY 2024-25 (AY 2025-26) – belated / updated return", "Other"], required: true },
     { key: "residential_status", label: "Residential status", type: "select", options: ["Resident", "Non-resident (NRI)", "Not sure"], required: true },
     { key: "income_sources", label: "Main income sources", type: "text", help: "e.g. salary, rent, capital gains, business", required: true },
   ],

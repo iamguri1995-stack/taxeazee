@@ -1,4 +1,5 @@
 "use client";
+import { relabel, sec, usesNewAct, yearLabel } from "@/lib/tax/labels";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AlertTriangle, Download, Info, Trophy } from "lucide-react";
@@ -47,10 +48,10 @@ function Row({ label, value, strong, neg }: { label: string; value: number; stro
   return <div className={`flex justify-between gap-3 py-1.5 text-sm ${strong ? "font-semibold text-slate-900" : "text-slate-600"}`}><span>{label}</span><span className="tabular-nums">{neg && value ? "− " : ""}{inr(value)}</span></div>;
 }
 
-function ResultCard({ r, best }: { r: RegimeResult; best: boolean }) {
+function ResultCard({ r, best, fy }: { r: RegimeResult; best: boolean; fy: string }) {
   return (
     <div className={`card p-5 ${best ? "border-accent-400 ring-2 ring-accent-500/20" : ""}`}>
-      <div className="mb-3 flex items-center justify-between"><p className="font-semibold text-slate-900">{r.label}</p>{best && <span className="badge bg-accent-100 text-accent-800"><Trophy className="h-3 w-3" />Lower tax</span>}</div>
+      <div className="mb-3 flex items-center justify-between"><p className="font-semibold text-slate-900">{relabel(fy, r.label)}</p>{best && <span className="badge bg-accent-100 text-accent-800"><Trophy className="h-3 w-3" />Lower tax</span>}</div>
       <p className="text-3xl font-bold text-slate-900">{inr(r.totalTax)}</p>
       <p className="text-xs text-slate-500">Total tax liability · effective rate {r.effectiveRate}%</p>
       <div className="mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-2">
@@ -60,7 +61,7 @@ function ResultCard({ r, best }: { r: RegimeResult; best: boolean }) {
         <Row label="Taxable income" value={r.taxableIncome} strong />
         <Row label="Tax at slab rates" value={r.slabTax} />
         {r.specialTax > 0 && <Row label="Tax at special rates (capital gains)" value={r.specialTax} />}
-        <Row label="Rebate u/s 87A" value={r.rebate87A + r.marginalRelief87A} neg />
+        <Row label={`Rebate u/s ${sec(fy, "87A")}`} value={r.rebate87A + r.marginalRelief87A} neg />
         {r.surcharge > 0 && <Row label={`Surcharge @ ${r.surchargeRate * 100}%`} value={r.surcharge} />}
         {r.marginalReliefSurcharge > 0 && <Row label="Marginal relief on surcharge" value={r.marginalReliefSurcharge} neg />}
         <Row label="Health & Education Cess (4%)" value={r.cess} />
@@ -70,8 +71,8 @@ function ResultCard({ r, best }: { r: RegimeResult; best: boolean }) {
         <summary className="cursor-pointer font-medium text-brand-700">See breakdown</summary>
         <div className="mt-2 space-y-1 text-xs text-slate-600">
           {[...r.exemptions, ...r.deductions].map((d) => <div key={d.label} className="flex justify-between gap-2"><span>{d.label}</span><span>{inr(d.amount)}</span></div>)}
-          {r.specialIncome.map((s) => <div key={s.key} className="flex justify-between gap-2"><span>{s.label} – taxable {inr(s.taxable)} @ {s.rate * 100}%</span><span>{inr(s.tax)}</span></div>)}
-          {r.marginalRelief87A > 0 && <p>Includes marginal relief of {inr(r.marginalRelief87A)} under the 87A proviso.</p>}
+          {r.specialIncome.map((s) => <div key={s.key} className="flex justify-between gap-2"><span>{relabel(fy, s.label)} – taxable {inr(s.taxable)} @ {s.rate * 100}%</span><span>{inr(s.tax)}</span></div>)}
+          {r.marginalRelief87A > 0 && <p>Includes marginal relief of {inr(r.marginalRelief87A)} under the {sec(fy, "87A")} proviso.</p>}
         </div>
       </details>
     </div>
@@ -91,22 +92,22 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
   function downloadPdf() {
     const rowsFor = (pick: (r: RegimeResult) => number) => [rs(pick(result.old)), rs(pick(result.new))];
     makePdf({
-      business, title: "Income Tax Calculation – Old vs New Regime", filename: `tax-calculation-FY${rules.fy}.pdf`,
-      subtitle: `Financial Year ${rules.fy} (Assessment Year ${rules.ay}) · Age: ${input.ageCategory === "below60" ? "Below 60" : input.ageCategory === "senior" ? "60–79" : "80+"} · ${input.resident ? "Resident" : "Non-resident"}`,
+      business, title: "Income Tax Calculation – Old vs New Regime", filename: `tax-calculation-${usesNewAct(rules.fy) ? "TY" : "FY"}${rules.fy}.pdf`,
+      subtitle: `${usesNewAct(rules.fy) ? `Tax Year ${rules.fy} (Income-tax Act, 2025)` : `Financial Year ${rules.fy} (Assessment Year ${rules.ay})`} · Age: ${input.ageCategory === "below60" ? "Below 60" : input.ageCategory === "senior" ? "60–79" : "80+"} · ${input.resident ? "Resident" : "Non-resident"}`,
       tables: [{
         head: ["Particulars", "Old regime", "New regime"],
         body: [
           ["Gross total income", ...rowsFor((r) => r.grossTotalIncome)], ["Exemptions", ...rowsFor((r) => r.totalExemptions)],
           ["Deductions", ...rowsFor((r) => r.totalDeductions)], ["Taxable income", ...rowsFor((r) => r.taxableIncome)],
           ["Tax at slab rates", ...rowsFor((r) => r.slabTax)], ["Tax at special rates", ...rowsFor((r) => r.specialTax)],
-          ["Rebate u/s 87A (incl. marginal relief)", ...rowsFor((r) => r.rebate87A + r.marginalRelief87A)], ["Surcharge", ...rowsFor((r) => r.surcharge - r.marginalReliefSurcharge)],
+          [`Rebate u/s ${sec(rules.fy, "87A")} (incl. marginal relief)`, ...rowsFor((r) => r.rebate87A + r.marginalRelief87A)], ["Surcharge", ...rowsFor((r) => r.surcharge - r.marginalReliefSurcharge)],
           ["Health & Education Cess", ...rowsFor((r) => r.cess)], ["Total tax liability", ...rowsFor((r) => r.totalTax)],
           ["Less: TDS / advance tax paid", rs(tds), rs(tds)], ["Estimated tax payable / (refund)", rs(result.old.totalTax - tds), rs(result.new.totalTax - tds)],
         ],
       }],
       notes: [
         `Recommendation based on entered data: ${result.recommended === "either" ? "both regimes result in the same tax" : `${result.recommended === "new" ? "New" : "Old"} regime saves ${rs(result.savings)}`}.`,
-        `Rule set FY ${rules.fy} last updated ${rules.lastUpdated}${rules.verified ? "" : " (PROVISIONAL – pending verification)"}.`,
+        `Rule set ${yearLabel(rules)} last updated ${rules.lastUpdated}${rules.verified ? "" : " (PROVISIONAL – pending verification)"}.`,
         "Disclaimer: This is an estimate based on the information entered and the rule set shown. Final tax liability depends on complete facts and applicable law. This is not professional advice.",
       ],
     });
@@ -115,9 +116,9 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-5">
-        {!rules.verified && <div className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><AlertTriangle className="h-5 w-5 shrink-0" aria-hidden /><span>The FY {rules.fy} rule set is provisional and pending professional verification. Results may change.</span></div>}
+        {!rules.verified && <div className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><AlertTriangle className="h-5 w-5 shrink-0" aria-hidden /><span>The {yearLabel(rules)} rule set is provisional and pending professional verification. Results may change.</span></div>}
         <Fieldset title="Basic details">
-          <div><label className="label" htmlFor="fy">Financial year</label><select id="fy" className="input" value={fy} onChange={(e) => setFy(e.target.value)}>{ruleSets.map((r) => <option key={r.fy} value={r.fy}>FY {r.fy} (AY {r.ay}){r.verified ? "" : " – provisional"}</option>)}</select></div>
+          <div><label className="label" htmlFor="fy">Year</label><select id="fy" className="input" value={fy} onChange={(e) => setFy(e.target.value)}>{ruleSets.map((r) => <option key={r.fy} value={r.fy}>{yearLabel(r)}{r.verified ? "" : " – provisional"}</option>)}</select></div>
           <div><label className="label" htmlFor="age">Age category</label><select id="age" className="input" value={input.ageCategory} onChange={(e) => set("ageCategory", e.target.value)}><option value="below60">Below 60 years</option><option value="senior">Senior citizen (60–79)</option><option value="superSenior">Super senior citizen (80+)</option></select></div>
           <div><label className="label" htmlFor="res">Residential status</label><select id="res" className="input" value={input.resident ? "r" : "nr"} onChange={(e) => set("resident", e.target.value === "r")}><option value="r">Resident</option><option value="nr">Non-resident</option></select></div>
         </Fieldset>
@@ -146,7 +147,7 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
         <Fieldset title="Capital gains at special rates" note="Category-specific rates as per the selected year’s rules.">
           {rules.specialIncome.map((s) => (
             <div key={s.key}>
-              <label className="label" htmlFor={`sp-${s.key}`}>{s.label} <span className="font-normal text-slate-500">(s.{s.section} @ {s.rate * 100}%)</span></label>
+              <label className="label" htmlFor={`sp-${s.key}`}>{relabel(fy, s.label)} <span className="font-normal text-slate-500">(s.{sec(fy, s.section)} @ {s.rate * 100}%)</span></label>
               <div className="relative"><span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">₹</span>
                 <input id={`sp-${s.key}`} type="number" min={0} className="input pl-7" placeholder="0" value={input.specialIncome[s.key] || ""} onChange={(e) => set("specialIncome", { ...input.specialIncome, [s.key]: Math.max(0, Number(e.target.value) || 0) })} />
               </div>
@@ -154,7 +155,7 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
           ))}
         </Fieldset>
         <Fieldset title="Deductions (old regime)" note="Enter the eligible amounts; statutory limits are applied automatically.">
-          <Num label="80C / 80CCC / 80CCD(1)" path="deductions.sec80C" input={input} set={set} help="Limit ₹1.5 lakh" />
+          <Num label={usesNewAct(fy) ? "Sec 123 (old 80C / 80CCC / 80CCD(1))" : "80C / 80CCC / 80CCD(1)"} path="deductions.sec80C" input={input} set={set} help="Limit ₹1.5 lakh" />
           <Num label="80CCD(1B) – additional NPS" path="deductions.sec80CCD1B" input={input} set={set} help="Limit ₹50,000" />
           <Num label="80D – health insurance (self & family)" path="deductions.sec80DSelf" input={input} set={set} />
           <Num label="80D – parents" path="deductions.sec80DParents" input={input} set={set} />
@@ -162,6 +163,7 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
           <Num label="80E – education loan interest" path="deductions.sec80E" input={input} set={set} />
           <Num label="80G – eligible donation amount" path="deductions.sec80G" input={input} set={set} />
           <Num label="Other eligible deductions" path="deductions.otherDeductions" input={input} set={set} help="e.g. 80DD, 80U, 80GG" />
+          {usesNewAct(fy) && <p className="text-xs text-slate-500 sm:col-span-2">From Tax Year 2026-27 the Income-tax Act, 2025 renumbers these deductions. The familiar 1961-Act names are shown here; limits are unchanged.</p>}
         </Fieldset>
         <Fieldset title="Taxes already paid">
           <div><label className="label" htmlFor="tds">TDS / TCS / advance tax paid</label><input id="tds" type="number" min={0} className="input" value={tds || ""} placeholder="0" onChange={(e) => setTds(Math.max(0, Number(e.target.value) || 0))} /></div>
@@ -170,7 +172,7 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
 
       <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start" aria-live="polite">
         <div className="card bg-gradient-to-br from-brand-800 to-brand-950 p-5 text-white">
-          <p className="text-sm text-brand-200">FY {rules.fy} · AY {rules.ay}</p>
+          <p className="text-sm text-brand-200">{usesNewAct(rules.fy) ? `Tax Year ${rules.fy} · Income-tax Act, 2025` : `FY ${rules.fy} · AY ${rules.ay}`}</p>
           {hasIncome ? (
             <>
               <p className="mt-1 text-lg font-semibold">{result.recommended === "either" ? "Both regimes give the same tax" : `${result.recommended === "new" ? "New" : "Old"} regime is better for you`}</p>
@@ -184,8 +186,8 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
           ) : <p className="mt-2 text-brand-100">Enter your income to see a side-by-side comparison.</p>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <ResultCard r={result.old} best={hasIncome && result.recommended === "old"} />
-          <ResultCard r={result.new} best={hasIncome && result.recommended === "new"} />
+          <ResultCard fy={fy} r={result.old} best={hasIncome && result.recommended === "old"} />
+          <ResultCard fy={fy} r={result.new} best={hasIncome && result.recommended === "new"} />
         </div>
         <button onClick={downloadPdf} className="btn-outline w-full" disabled={!hasIncome}><Download className="h-4 w-4" />Download PDF report</button>
         <div className="card border-accent-200 bg-accent-50 p-5">
@@ -194,7 +196,7 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
           <Link href={`/book/${svc}`} className="btn-accent mt-3 w-full">Book ITR filing</Link>
         </div>
         <div className="flex gap-2 rounded-xl bg-slate-50 p-4 text-xs text-slate-600"><Info className="h-4 w-4 shrink-0" aria-hidden />
-          <div><p>Calculator results are estimates. Final liability depends on complete facts and applicable law. Rules: FY {rules.fy}, last updated {rules.lastUpdated}.</p>
+          <div><p>Calculator results are estimates. Final liability depends on complete facts and applicable law. Rules: {yearLabel(rules)}, last updated {rules.lastUpdated}.</p>
             <ul className="mt-2 list-disc space-y-1 pl-4">{rules.notes.map((n) => <li key={n}>{n}</li>)}</ul>
           </div>
         </div>

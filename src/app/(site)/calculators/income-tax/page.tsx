@@ -4,7 +4,7 @@ import { Breadcrumbs, PageHero } from "@/components/ui/misc";
 import { IncomeTaxCalculator } from "@/components/calculators/income-tax-calculator";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Income Tax Calculator – Old vs New Regime (FY 2025-26 & 2026-27)", description: "Free income tax calculator for India. Compare old and new regimes with HRA, 80C, 80D, capital gains, 87A rebate, surcharge and cess. Download a PDF report.", alternates: { canonical: "/calculators/income-tax" } };
+export const metadata: Metadata = { title: "Income Tax Calculator – Old vs New Regime (Tax Year 2026-27 & FY 2025-26)", description: "Free income tax calculator for India. Compare old and new regimes with HRA, 80C, 80D, capital gains, 87A rebate, surcharge and cess. Download a PDF report.", alternates: { canonical: "/calculators/income-tax" } };
 
 export default async function Page() {
   const [rules, s] = await Promise.all([getTaxRuleSets(), getSettings()]);

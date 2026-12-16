@@ -132,15 +132,17 @@ export const FY_2024_25: TaxRuleSet = {
 export const FY_2026_27: TaxRuleSet = {
   ...FY_2025_26,
   fy: "2026-27",
-  ay: "2027-28",
-  lastUpdated: "2026-04-01",
+  ay: "2027-28", // kept for data compatibility; the 2025 Act has no assessment year
+  lastUpdated: "2026-12-16",
   verified: false,
   notes: [
-    "Provisional: rates carried forward from FY 2025-26. From 1 April 2026 the Income-tax Act, 2025 applies and section references change.",
-    "The firm must verify this rule set against the Finance Act 2026 and the Income-tax Act 2025 before marking it verified in Admin → Tax Rules.",
-    ...FY_2025_26.notes,
+    "Tax Year 2026-27 is the first year under the Income-tax Act, 2025, which replaces 'previous year' and 'assessment year' with a single 'tax year'.",
+    "Union Budget 2026-27 (Finance Act 2026) made no change to slabs, rates, surcharge or cess for either regime. Standard deduction ₹75,000 and the ₹60,000 rebate up to ₹12 lakh (new regime) continue.",
+    "New section numbers: new regime 202 (was 115BAC), rebate 156 (was 87A), STCG 196 (was 111A), LTCG 198 (was 112A) and 197 (was 112), deduction 123 (was 80C).",
+    "Rebate under the new regime is not allowed against tax on special-rate capital gains.",
+    "Short-term gains other than listed equity, and specified debt mutual fund gains, are taxed at slab rates – enter them under 'Other income'.",
   ],
-  sources: ["Income-tax Act, 2025", "Finance Act, 2026 (to be verified)"],
+  sources: ["Income-tax Act, 2025", "Finance Act, 2026 / Union Budget 2026-27"],
 };
 
 export const BUNDLED_RULE_SETS: TaxRuleSet[] = [FY_2026_27, FY_2025_26, FY_2024_25];
