@@ -38,7 +38,7 @@ export default async function EditService({ params }: { params: Promise<{ id: st
           <Field label="GST rate on professional fee (%)" name="gst_rate" type="number" step="0.01" defaultValue={(v.gst_rate as number) ?? 18} />
           <Field label="Government fee (₹)" name="government_fee" type="number" step="0.01" min={0} defaultValue={(v.government_fee as number) ?? 0} />
           <Field label="Government fee note" name="government_fee_note" defaultValue={v.government_fee_note as string} help="e.g. Varies by state and authorised capital" />
-          <Field label="Additional charges (JSON)" name="additional_charges" textarea rows={3} defaultValue={JSON.stringify(v.additional_charges ?? [], null, 1)} help='e.g. [{"label":"Additional 50 invoices","amount":500,"optional":true}]' />
+          <Field label="Additional charges (JSON)" name="additional_charges" textarea mono rows={3} defaultValue={JSON.stringify(v.additional_charges ?? [], null, 1)} help='e.g. [{"label":"Additional 50 invoices","amount":500,"optional":true}]' />
           <div className="flex flex-col gap-2"><Check label="Allow partial / advance payment" name="allow_partial_payment" defaultChecked={Boolean(v.allow_partial_payment)} /><Field label="Minimum advance (%)" name="min_advance_percent" type="number" min={1} max={100} defaultValue={(v.min_advance_percent as number) ?? 50} /></div>
           <Field label="Expected turnaround" name="turnaround" defaultValue={v.turnaround as string} />
         </section>
@@ -53,7 +53,7 @@ export default async function EditService({ params }: { params: Promise<{ id: st
             <Field label="What’s excluded" name="exclusions" textarea defaultValue={L(v.exclusions)} />
             <Field label="FAQs (Question | Answer, one per line)" name="faqs" textarea rows={5} defaultValue={((v.faqs as Faq[]) ?? []).map((f) => `${f.q} | ${f.a}`).join("\n")} />
           </div>
-          <Field label="Booking questions (JSON)" name="booking_questions" textarea rows={5} defaultValue={JSON.stringify(v.booking_questions ?? [], null, 1)} help='[{"key":"pan_type","label":"…","type":"text|select|number|textarea","options":["A","B"],"required":true}]' />
+          <Field label="Booking questions (JSON)" name="booking_questions" textarea mono rows={5} defaultValue={JSON.stringify(v.booking_questions ?? [], null, 1)} help='[{"key":"pan_type","label":"…","type":"text|select|number|textarea","options":["A","B"],"required":true}]' />
         </section>
         <section className="card grid gap-4 p-5 sm:grid-cols-2 lg:col-span-2"><h2 className="col-span-full font-semibold">SEO</h2>
           <Field label="Meta title" name="seo_title" defaultValue={v.seo_title as string} maxLength={70} /><Field label="Meta description" name="seo_description" defaultValue={v.seo_description as string} maxLength={160} />

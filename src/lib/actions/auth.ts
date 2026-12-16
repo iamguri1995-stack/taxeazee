@@ -25,11 +25,13 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   }).safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: p.error.issues[0].message };
   const sb = await createSupabaseServer();
-  const { error } = await sb.auth.signUp({
+  const { data, error } = await sb.auth.signUp({
     email: p.data.email, password: p.data.password,
-    options: { emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard`, data: { full_name: p.data.full_name, phone: p.data.phone, privacy_consent: true, marketing_consent: fd.get("marketing") === "on" } },
+    options: { emailRedirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(safeNext(fd.get("next") || "/dashboard"))}`, data: { full_name: p.data.full_name, phone: p.data.phone, privacy_consent: true, marketing_consent: fd.get("marketing") === "on" } },
   });
-  if (error) return { error: error.message };
+  if (error) return { error: /already registered/i.test(error.message) ? "An account with this email already exists. Please log in instead." : error.message };
+  // If email confirmation is switched off in Supabase, the user is signed in straight away.
+  if (data.session) redirect(safeNext(fd.get("next") || "/dashboard"));
   return { ok: "Account created. Please check your email and click the verification link to activate your account." };
 }
 

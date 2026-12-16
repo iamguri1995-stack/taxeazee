@@ -10,7 +10,8 @@ import { ActionButton, DocActions, FeedbackForm, MessageBox, PayButton, Uploader
 import { addOrderMessage, submitFeedback } from "@/lib/actions/customer";
 import { respondToQuote } from "@/lib/actions/booking";
 import { inr } from "@/lib/pricing";
-import { fmtDate, fmtDateTime } from "@/lib/utils";
+import { fmtDate, fmtDateTime, waLink } from "@/lib/utils";
+import { isRazorpayConfigured } from "@/lib/razorpay";
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
   const { id } = await params; const { new: isNew } = await searchParams;
@@ -52,7 +53,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <section className="card p-5">
               <h2 className="font-semibold">Payment</h2>
               <p className="mb-4 mt-1 text-sm text-slate-600">Amount due: <strong className="text-slate-900">{inr(due, 2)}</strong>{Number(o.amount_paid) > 0 && ` (paid so far ${inr(Number(o.amount_paid), 2)})`}</p>
-              <PayButton orderId={o.id} business={settings.business.name} label={`Pay ${inr(due, 2)}`} allowAdvance={Boolean(svc?.allow_partial_payment && Number(o.amount_paid) === 0)} advanceLabel={`Pay ${svc?.min_advance_percent}% advance`} />
+              {isRazorpayConfigured() && <PayButton orderId={o.id} business={settings.business.name} label={`Pay ${inr(due, 2)}`} allowAdvance={Boolean(svc?.allow_partial_payment && Number(o.amount_paid) === 0)} advanceLabel={`Pay ${svc?.min_advance_percent}% advance`} />}
+              {(settings.payment?.upi_id || settings.payment?.bank_details) ? (
+                <div className={`${isRazorpayConfigured() ? "mt-5 border-t border-slate-100 pt-4" : ""} text-sm`}>
+                  <p className="font-medium text-slate-900">{isRazorpayConfigured() ? "Or pay directly by UPI / bank transfer" : "Pay by UPI / bank transfer"}</p>
+                  <dl className="mt-2 space-y-2 rounded-xl bg-slate-50 p-4">
+                    {settings.payment.upi_id && <div><dt className="text-xs text-slate-500">UPI ID</dt><dd className="font-mono font-semibold text-slate-900 select-all">{settings.payment.upi_id}</dd></div>}
+                    {settings.payment.bank_details && <div><dt className="text-xs text-slate-500">Bank account</dt><dd className="whitespace-pre-line text-slate-800">{settings.payment.bank_details}</dd></div>}
+                  </dl>
+                  <p className="mt-2 text-slate-600">{settings.payment.instructions || `After paying, send the UTR / reference number in Messages below with your order number ${o.order_number}. We will confirm the payment and update your order.`}</p>
+                </div>
+              ) : !isRazorpayConfigured() && (
+                <p className="text-sm text-slate-600">Our team will share payment details with you shortly.{settings.business.whatsapp && <> You can also <a className="font-medium text-brand-700 underline" href={waLink(settings.business.whatsapp, `Hi, I would like to pay for order ${o.order_number}`)} target="_blank" rel="noopener">message us on WhatsApp</a>.</>}</p>
+              )}
             </section>
           )}
           {pendingReqs.length > 0 && (

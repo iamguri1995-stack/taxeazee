@@ -40,14 +40,18 @@ cp .env.example .env.local      # fill in values – see section 4
 Option A – Supabase CLI:
 ```bash
 supabase link --project-ref <your-ref>
-supabase db push                       # applies supabase/migrations/0001_schema.sql
+supabase db push                       # applies all files in supabase/migrations/
 psql "$SUPABASE_DB_URL" -f supabase/seed.sql
 ```
 
-Option B – Dashboard: open **SQL Editor**, paste and run `supabase/migrations/0001_schema.sql`, then `supabase/seed.sql`.
+Option B – Dashboard: open **SQL Editor**, paste and run each file in `supabase/migrations/` in order (`0001_…`, `0002_…`), then `supabase/seed.sql`.
+
+Option C – fully local (Docker): `npx supabase start` runs a complete local Supabase (database, auth, storage) using
+`supabase/config.jsonc`, applies the migrations and seed, and prints the local URL and keys for `.env.local`.
+`npx supabase db reset` rebuilds it from scratch.
 
 The migration creates all tables, constraints, indexes, RLS policies, audit triggers, order/invoice numbering and the **private** `documents` storage bucket.
-The seed loads categories, 98 services, 4 packages, tax rule sets and default settings. `supabase/seed.sql` is generated from `src/data/catalog.ts` (`npm run db:seed-sql`).
+The seed loads categories, 98 services, 4 packages, tax rule sets, 3 starter articles (`src/data/starter-posts.ts`) and default settings. `supabase/seed.sql` is generated from `src/data/catalog.ts` (`npm run db:seed-sql`).
 
 ### Supabase Auth settings
 - Authentication → URL Configuration: **Site URL** = your domain; add `https://yourdomain/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
@@ -79,7 +83,7 @@ Without Supabase variables the public site and calculators still work (read-only
 Roles: Super Admin, Admin, Manager, Tax Executive, GST Executive, Accounts Executive, Support Staff.
 Executives only see orders assigned to them, customers assigned to them, or services assigned to them. Permissions are editable in the role matrix.
 
-**First things to do as admin:** Admin → Website content → fill in the real business name, address, phone, email, WhatsApp number, firm GSTIN and genuine qualifications; replace the draft About / Privacy / Terms text; review every service price (seeded prices are **samples**); review the FY 2026-27 tax rule set and mark it verified only after checking it against the Finance Act 2026 / Income-tax Act 2025.
+**First things to do as admin:** Admin → Website content → fill in the real business name, address, phone, email, WhatsApp number, firm GSTIN and genuine qualifications; under "Invoice & documents" set whether the firm is GST-registered (No = no GST charged anywhere) and add your UPI ID / bank details so customers can pay directly until Razorpay is connected; replace the draft About / Privacy / Terms text; review every service price (seeded prices are **samples**); review the FY 2026-27 tax rule set and mark it verified only after checking it against the Finance Act 2026 / Income-tax Act 2025.
 
 ---
 
@@ -123,6 +127,15 @@ npm test                          # 29 unit tests: tax engine (FY 2024-25 & 2025
                                   # surcharge marginal relief, HRA, capital gains), GST, quotations/coupons
 PGHOST=... PGUSER=postgres ./supabase/tests/run.sh   # applies migration+seed to a throwaway DB and runs RLS checks
 ```
+
+End-to-end: the whole customer and admin journey was exercised in a browser against a local Supabase stack. It covered:
+- register, then book, then pay by UPI
+- upload a document, approve it, record the payment and generate the invoice
+- move the order to "filed" and send messages
+- a contact enquiry and the GST on/off switch
+- a deletion request and erasure
+- access checks between customers, and admin pages blocked for customers
+- 40+ pages checked at phone sizes
 
 Each tax test uses a hand-computed, independently checkable example. When adding a new financial year, add its rule set
 (Admin → Tax Rules, or `src/lib/tax/rules.ts`) **and** verified test cases in `tests/tax.test.ts`.

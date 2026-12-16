@@ -19,7 +19,7 @@ export async function SiteFooter() {
         <div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Resources</p>
           <ul className="space-y-2 text-sm">
-            {[["Pricing", "/pricing"], ["Income Tax Calculator", "/calculators/income-tax"], ["GST Calculator", "/calculators/gst"], ["Compliance Calendar", "/compliance-calendar"], ["Knowledge Centre", "/blog"], ["FAQs", "/faq"], ["About us", "/about"]].map(([l, h]) => <li key={h}><Link className="hover:text-white" href={h}>{l}</Link></li>)}
+            {[["Pricing", "/pricing"], ["Income Tax Calculator", "/calculators/income-tax"], ["GST Calculator", "/calculators/gst"], ["Compliance Calendar", "/compliance-calendar"], ["Guides & articles", "/blog"], ["FAQs", "/faq"], ["About us", "/about"]].map(([l, h]) => <li key={h}><Link className="hover:text-white" href={h}>{l}</Link></li>)}
           </ul>
         </div>
         <div>

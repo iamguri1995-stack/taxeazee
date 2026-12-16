@@ -23,7 +23,7 @@ export default async function PricingPage() {
             <div key={p.id} className="card flex flex-col p-6">
               <p className="font-semibold text-slate-900">{p.name}</p><p className="mt-1 text-sm text-slate-500">{p.description}</p>
               <p className="mt-4"><span className="text-3xl font-bold text-slate-900">{inr(p.price)}</span> <span className="text-sm text-slate-500">{p.billing_period}</span></p>
-              <p className="text-xs text-slate-500">+ GST @ {p.gst_rate}% = {inr(p.price * (1 + p.gst_rate / 100), 2)}</p>
+              {p.gst_rate > 0 && <p className="text-xs text-slate-500">+ GST @ {p.gst_rate}% = {inr(p.price * (1 + p.gst_rate / 100), 2)}</p>}
               <ul className="mt-4 space-y-2 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" aria-hidden />{f}</li>)}</ul>
               <Link href={`/book/package/${p.slug}`} className="btn-outline mt-6">Choose package</Link>
             </div>

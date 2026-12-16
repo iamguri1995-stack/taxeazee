@@ -5,6 +5,8 @@ import { PageTitle, Stat, StatusBadge } from "@/components/app/shell";
 import { Empty } from "@/components/ui/misc";
 import { inr } from "@/lib/pricing";
 import { fmtDateTime } from "@/lib/utils";
+import { getServices } from "@/lib/data";
+import { ArrowRight } from "lucide-react";
 
 export default async function Overview() {
   const u = await requireUser();
@@ -35,7 +37,8 @@ export default async function Overview() {
           <ul className="mt-2 space-y-1 text-sm">{requests!.map((r) => <li key={r.id}><Link className="text-amber-900 underline" href={`/dashboard/orders/${r.order_id}`}>{r.name} – {(r.orders as unknown as { order_number: string }).order_number}</Link></li>)}</ul>
         </div>
       )}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      {o.length === 0 && <GetStarted />}
+      {o.length > 0 && <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 p-5"><h2 className="font-semibold">Active services</h2><Link href="/dashboard/orders" className="text-sm text-brand-700">View all</Link></div>
           {active.length ? <ul className="divide-y divide-slate-100">{active.slice(0, 6).map((x) => (
@@ -48,7 +51,28 @@ export default async function Overview() {
             <li key={h.id} className="flex gap-3"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" /><div><p className="text-sm text-slate-800"><Link href={`/dashboard/orders/${ord.id}`} className="font-medium">{ord.title}</Link> → {label(h.to_status)}</p><p className="text-xs text-slate-500">{fmtDateTime(h.created_at)}</p></div></li>
           ); })}</ol> : <p className="text-sm text-slate-500">No activity yet.</p>}
         </section>
-      </div>
+      </div>}
     </>
+  );
+}
+
+async function GetStarted() {
+  const popular = (await getServices()).filter((x) => x.is_popular).slice(0, 6);
+  const steps = [["Choose a service", "Pick what you need and see the full price upfront."], ["Pay & upload documents", "Pay securely and upload documents to your private vault."], ["Track until done", "Get updates here, by email and WhatsApp, until it is filed."]];
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+      <section className="card p-6">
+        <h2 className="text-lg font-semibold">How it works</h2>
+        <ol className="mt-4 space-y-4">{steps.map(([t, d], i) => <li key={t} className="flex gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">{i + 1}</span><div><p className="font-medium text-slate-900">{t}</p><p className="text-sm text-slate-600">{d}</p></div></li>)}</ol>
+        <Link href="/services" className="btn-primary mt-6 w-full">Browse all services</Link>
+      </section>
+      <section className="card p-6">
+        <h2 className="text-lg font-semibold">Popular services</h2>
+        <p className="mt-1 text-sm text-slate-500">Book in under two minutes.</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">{popular.map((x) => (
+          <li key={x.id}><Link href={`/book/${x.slug}`} className="group flex h-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-brand-300 hover:bg-brand-50/40"><span><span className="block font-medium text-slate-900">{x.name}</span><span className="text-sm text-slate-500">{x.pricing_type === "quote" ? "Get a quote" : `${x.pricing_type === "starting" ? "From " : ""}${inr(Number(x.special_price ?? x.professional_fee))}`}</span></span><ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-700" /></Link></li>
+        ))}</ul>
+      </section>
+    </div>
   );
 }

@@ -22,7 +22,8 @@ export interface Settings {
   homepage: { headline: string; subheadline: string; banner: string };
   about: { body: string }; terms: { body: string }; privacy: { body: string };
   documents: { max_upload_mb: number; retention_years: number };
-  invoice: { prefix: string; sac: string; place_of_supply_state_code: string };
+  invoice: { prefix: string; sac: string; place_of_supply_state_code: string; gst_registered: string };
+  payment: { upi_id: string; bank_details: string; instructions: string };
 }
 export const ROLE_LABELS: Record<string, string> = {
   customer: "Customer", super_admin: "Super Admin", admin: "Admin", manager: "Manager", tax_executive: "Tax Executive",

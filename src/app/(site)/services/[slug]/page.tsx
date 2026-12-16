@@ -77,7 +77,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             {q && (
               <dl className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
                 <div className="flex justify-between"><dt className="text-slate-600">Professional fee</dt><dd className="font-medium">{inr(q.professionalFee, 2)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-600">GST @ {s.gst_rate}%</dt><dd className="font-medium">{inr(q.gst, 2)}</dd></div>
+                {s.gst_rate > 0 && <div className="flex justify-between"><dt className="text-slate-600">GST @ {s.gst_rate}%</dt><dd className="font-medium">{inr(q.gst, 2)}</dd></div>}
                 <div className="flex justify-between"><dt className="text-slate-600">Government fee</dt><dd className="font-medium">{q.governmentFee ? inr(q.governmentFee, 2) : s.government_fee_note ? "As applicable" : inr(0)}</dd></div>
                 <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><dt className="font-semibold text-slate-900">{s.pricing_type === "starting" ? "Starting total" : "Total payable"}</dt><dd className="font-bold text-slate-900">{inr(q.total, 2)}</dd></div>
               </dl>

@@ -114,9 +114,130 @@ insert into public.tax_rule_sets (fy,rules,verified) values ('2025-26','{"fy":"2
 insert into public.tax_rule_sets (fy,rules,verified) values ('2024-25','{"fy":"2024-25","ay":"2025-26","lastUpdated":"2024-08-16","verified":true,"notes":["New regime slabs and ₹75,000 standard deduction as amended by Finance (No. 2) Act 2024.","Capital gains rates changed on 23 July 2024 – enter gains on transfers before and on/after that date separately.","The ₹1.25 lakh exemption u/s 112A applies to the aggregate of 112A gains for the year.","For LTCG u/s 112 on transfers before 23-07-2024, enter the indexed gain (taxed at 20%)."],"sources":["Income-tax Act, 1961 – sections 2(42), 10, 16, 24, 80C–80U, 87A, 111A, 112, 112A, 115BAC, 288A, 288B","Income Tax Department (incometax.gov.in) – tax slabs and calculator guidance","Finance (No. 2) Act, 2024"],"cessRate":0.04,"specialSurchargeCap":0.15,"specialIncome":[{"key":"stcg111a_pre","label":"STCG 111A – transfers before 23-07-2024","section":"111A","rate":0.15,"surchargeCapped":true,"basicExemptionAdjustable":true},{"key":"stcg111a","label":"STCG 111A – transfers on/after 23-07-2024","section":"111A","rate":0.2,"surchargeCapped":true,"basicExemptionAdjustable":true},{"key":"ltcg112a_pre","label":"LTCG 112A – transfers before 23-07-2024","section":"112A","rate":0.1,"surchargeCapped":true,"exemptionGroup":"112A","basicExemptionAdjustable":true},{"key":"ltcg112a","label":"LTCG 112A – transfers on/after 23-07-2024","section":"112A","rate":0.125,"surchargeCapped":true,"exemptionGroup":"112A","basicExemptionAdjustable":true},{"key":"ltcg112_pre","label":"LTCG 112 (indexed) – transfers before 23-07-2024","section":"112","rate":0.2,"surchargeCapped":true,"basicExemptionAdjustable":true},{"key":"ltcg112","label":"LTCG 112 – transfers on/after 23-07-2024","section":"112","rate":0.125,"surchargeCapped":true,"basicExemptionAdjustable":true}],"exemptionGroups":{"112A":125000},"deductionCaps":{"sec80C":150000,"sec80CCD1B":50000,"sec80DSelf":25000,"sec80DSelfSenior":50000,"sec80DParents":25000,"sec80DParentsSenior":50000,"sec80TTA":10000,"sec80TTB":50000,"selfOccupiedInterest":200000},"regimes":{"old":{"label":"Old Tax Regime","slabs":{"below60":[{"upTo":250000,"rate":0},{"upTo":500000,"rate":0.05},{"upTo":1000000,"rate":0.2},{"upTo":null,"rate":0.3}],"senior":[{"upTo":300000,"rate":0},{"upTo":500000,"rate":0.05},{"upTo":1000000,"rate":0.2},{"upTo":null,"rate":0.3}],"superSenior":[{"upTo":500000,"rate":0},{"upTo":1000000,"rate":0.2},{"upTo":null,"rate":0.3}]},"standardDeduction":50000,"allowsChapterVIA":true,"allowsSalaryExemptions":true,"selfOccupiedInterestCap":200000,"houseLossSetOffCap":200000,"employerNpsCapPercent":0.1,"rebate87A":{"maxTotalIncome":500000,"maxRebate":12500,"marginalRelief":false,"excludedSpecialKeys":["ltcg112a_pre","ltcg112a"]},"surcharge":[{"threshold":5000000,"rate":0.1},{"threshold":10000000,"rate":0.15},{"threshold":20000000,"rate":0.25},{"threshold":50000000,"rate":0.37}]},"new":{"label":"New Tax Regime (115BAC)","slabs":{"below60":[{"upTo":300000,"rate":0},{"upTo":700000,"rate":0.05},{"upTo":1000000,"rate":0.1},{"upTo":1200000,"rate":0.15},{"upTo":1500000,"rate":0.2},{"upTo":null,"rate":0.3}],"senior":[{"upTo":300000,"rate":0},{"upTo":700000,"rate":0.05},{"upTo":1000000,"rate":0.1},{"upTo":1200000,"rate":0.15},{"upTo":1500000,"rate":0.2},{"upTo":null,"rate":0.3}],"superSenior":[{"upTo":300000,"rate":0},{"upTo":700000,"rate":0.05},{"upTo":1000000,"rate":0.1},{"upTo":1200000,"rate":0.15},{"upTo":1500000,"rate":0.2},{"upTo":null,"rate":0.3}]},"standardDeduction":75000,"allowsChapterVIA":false,"allowsSalaryExemptions":false,"selfOccupiedInterestCap":0,"houseLossSetOffCap":0,"employerNpsCapPercent":0.14,"rebate87A":{"maxTotalIncome":700000,"maxRebate":25000,"marginalRelief":true,"excludedSpecialKeys":["ltcg112a_pre","ltcg112a"]},"surcharge":[{"threshold":5000000,"rate":0.1},{"threshold":10000000,"rate":0.15},{"threshold":20000000,"rate":0.25}]}}}'::jsonb,true) on conflict (fy) do nothing;
 insert into public.site_settings (key,value) values ('business','{"name":"[Business Name]","tagline":"Tax, GST & Business Compliance – Across India","city":"Jammu","state":"Jammu & Kashmir","address":"[Office address], Jammu, J&K","phone":"","email":"","whatsapp":"","gstin":"","hours":"Mon–Sat, 10:00 AM – 6:30 PM","qualifications":""}'::jsonb) on conflict (key) do nothing;
 insert into public.site_settings (key,value) values ('homepage','{"headline":"Your Taxes. Your Business. Your Compliance. Simplified.","subheadline":"Affordable, reliable and hassle-free tax filing, GST, TDS, payroll and company compliance – handled by professionals, for clients across India.","banner":""}'::jsonb) on conflict (key) do nothing;
-insert into public.site_settings (key,value) values ('about','{"body":"Add your firm''s genuine story, qualifications and registrations here from Admin → Content."}'::jsonb) on conflict (key) do nothing;
-insert into public.site_settings (key,value) values ('terms','{"body":"Add your Terms & Conditions from Admin → Content."}'::jsonb) on conflict (key) do nothing;
-insert into public.site_settings (key,value) values ('privacy','{"body":"Add your Privacy Policy from Admin → Content."}'::jsonb) on conflict (key) do nothing;
+insert into public.site_settings (key,value) values ('about','{"body":""}'::jsonb) on conflict (key) do nothing;
+insert into public.site_settings (key,value) values ('terms','{"body":""}'::jsonb) on conflict (key) do nothing;
+insert into public.site_settings (key,value) values ('privacy','{"body":""}'::jsonb) on conflict (key) do nothing;
 insert into public.site_settings (key,value) values ('documents','{"max_upload_mb":10,"retention_years":8}'::jsonb) on conflict (key) do nothing;
-insert into public.site_settings (key,value) values ('invoice','{"prefix":"INV","sac":"998231","place_of_supply_state_code":"01"}'::jsonb) on conflict (key) do nothing;
+insert into public.site_settings (key,value) values ('invoice','{"prefix":"INV","sac":"998231","place_of_supply_state_code":"01","gst_registered":"yes"}'::jsonb) on conflict (key) do nothing;
+insert into public.site_settings (key,value) values ('payment','{"upi_id":"","bank_details":"","instructions":""}'::jsonb) on conflict (key) do nothing;
+insert into public.blog_posts (slug,title,excerpt,content,category,applicable_fy,status,published_at) values ('old-vs-new-tax-regime-fy-2025-26','Old vs New Tax Regime for FY 2025-26: Which One Should You Choose?','Slab rates, the ₹12 lakh rebate, deductions you give up, and a simple way to decide which regime saves you more tax.','The new tax regime is the **default** regime from FY 2023-24 onwards. You pay tax under it unless you choose the old regime. For FY 2025-26 (AY 2026-27), the Finance Act 2025 revised the new-regime slabs and increased the rebate.
+
+## New regime slab rates – FY 2025-26
+
+| Total income | Rate |
+|---|---|
+| Up to ₹4,00,000 | Nil |
+| ₹4,00,001 – ₹8,00,000 | 5% |
+| ₹8,00,001 – ₹12,00,000 | 10% |
+| ₹12,00,001 – ₹16,00,000 | 15% |
+| ₹16,00,001 – ₹20,00,000 | 20% |
+| ₹20,00,001 – ₹24,00,000 | 25% |
+| Above ₹24,00,000 | 30% |
+
+Health and education cess of 4% is added to the tax. Surcharge applies above ₹50 lakh.
+
+## The ₹12 lakh rebate (Section 87A)
+
+Under the new regime, a resident individual with total income up to **₹12,00,000** gets a rebate of up to ₹60,000, so the tax payable is nil. Marginal relief applies just above ₹12 lakh. Salaried employees also get a standard deduction of ₹75,000, so salary up to ₹12.75 lakh can be tax-free.
+
+The rebate does **not** apply to tax on special-rate income such as capital gains taxed under Sections 111A or 112A.
+
+## What you give up in the new regime
+
+Most deductions and exemptions are not available. Examples include Section 80C (PPF, ELSS, life insurance, tuition fees), 80D (health insurance), HRA exemption and interest on a self-occupied home loan. The employer''s contribution to NPS under Section 80CCD(2) is still allowed.
+
+## When the old regime may still be better
+
+The old regime can work out cheaper if you claim large deductions together. For example: HRA, the full ₹1.5 lakh under 80C, health insurance under 80D, and home-loan interest. It depends entirely on your numbers.
+
+## Can you switch?
+
+- **Salaried individuals and pensioners** (no business income) can choose the regime every year when filing the return.
+- **Individuals with business or professional income** can opt out of the new regime by filing Form 10-IEA before the due date. They can switch back only once in their lifetime.
+
+## How to decide
+
+Put your actual figures into our [Income Tax Calculator](/calculators/income-tax). It compares both regimes side by side. If the difference is small, or you have capital gains or business income, [book a tax planning consultation](/services/tax-planning).
+
+*This article is general information for FY 2025-26 and not tax advice. Rules can change through Finance Acts and notifications.*','Income Tax Updates','2025-26','published',now()) on conflict (slug) do nothing;
+insert into public.blog_posts (slug,title,excerpt,content,category,applicable_fy,status,published_at) values ('documents-required-for-itr-filing','Documents Required for ITR Filing: A Simple Checklist','Keep these ready before filing your income tax return – for salaried people, investors, freelancers and small businesses.','Having the right documents ready makes filing faster and helps avoid mismatch notices. Here is a practical checklist.
+
+## For everyone
+
+- PAN, and Aadhaar linked with PAN
+- Bank account details (account number and IFSC) for any refund. The account must be pre-validated on the income tax portal.
+- **Form 26AS, AIS and TIS** from the income tax portal. These show tax deducted and the income reported to the department.
+- Bank statements and interest certificates (savings, FDs, recurring deposits)
+
+## If you are salaried
+
+- Form 16 from your employer (Part A and Part B)
+- Salary slips, if Form 16 is not available
+- Rent receipts and landlord PAN (if rent exceeds ₹1 lakh a year), for HRA under the old regime
+
+## If you claim deductions (old regime)
+
+- Section 80C proofs: PPF, ELSS, LIC premium, tuition fees, home-loan principal
+- Section 80D: health insurance premium receipts
+- Home-loan interest certificate
+- Donation receipts for Section 80G
+
+## If you have capital gains
+
+- Capital gains statement from your broker or mutual fund registrar (CAS)
+- Sale and purchase deeds for property, with cost of improvement details
+
+## If you are a freelancer or run a business
+
+- Sales and purchase details or invoices, bank statements, expense records
+- GST returns, if registered
+- Books of accounts, where you are required to maintain them
+
+## What we will never ask for
+
+We never ask for your income tax portal password or OTP. Where e-verification is needed, you complete it yourself with Aadhaar OTP or net banking, and we guide you step by step.
+
+Ready to file? [Book ITR filing](/services) and upload documents securely in your dashboard.','ITR Filing Guides',null,'published',now()) on conflict (slug) do nothing;
+insert into public.blog_posts (slug,title,excerpt,content,category,applicable_fy,status,published_at) values ('do-you-need-gst-registration','Do You Need GST Registration? A Plain-Language Guide','Turnover limits, situations where registration is compulsory, and what you need to apply.','Whether you need GST registration depends on your turnover, what you supply (goods or services), where you supply it and how you sell.
+
+## Registration based on turnover
+
+Registration is generally required when your **aggregate turnover** in a financial year crosses the threshold limit:
+
+- **Suppliers of services:** ₹20 lakh (₹10 lakh in certain special category states).
+- **Suppliers of only goods:** ₹40 lakh in states that have adopted the higher limit (lower limits apply in some states).
+
+Aggregate turnover is counted on an all-India basis for the same PAN. It includes taxable, exempt and export supplies and inter-state supplies.
+
+## When registration is compulsory regardless of turnover
+
+Some persons must register even below the threshold. Common cases:
+
+- Making **inter-state taxable supplies of goods**
+- Selling goods through an **e-commerce operator**, subject to specific exemptions
+- Persons liable to pay tax under **reverse charge**
+- **Casual taxable persons** and non-resident taxable persons
+- Persons required to deduct TDS or collect TCS under GST
+- Input service distributors
+
+These rules have exceptions and conditions. Check your specific case before deciding.
+
+## Voluntary registration
+
+You may register voluntarily below the threshold. For example, your B2B customers may want to claim input tax credit. Once registered, you must file returns regularly, even NIL returns.
+
+## Documents usually needed
+
+- PAN of the business or proprietor
+- Aadhaar of the proprietor, partners or directors
+- Proof of business address (electricity bill, rent agreement or NOC)
+- Bank account details
+- Constitution documents (partnership deed, incorporation certificate and so on)
+- Photographs of promoters
+
+## Next steps
+
+Not sure if you need GST registration? [Book GST registration](/services/new-gst-registration), or contact us and we will review your situation.
+
+*This is general information and not legal advice. GST thresholds and rules are notified by the government and may change.*','GST Updates',null,'published',now()) on conflict (slug) do nothing;
 commit;

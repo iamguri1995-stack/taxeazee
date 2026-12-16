@@ -14,7 +14,7 @@ export function PriceTag({ s, size = "md" }: { s: Service; size?: "md" | "lg" })
         {p.main}
         {s.special_price != null && s.pricing_type !== "quote" && <s className="ml-2 text-sm font-normal text-slate-400">{inr(s.professional_fee)}</s>}
       </span>
-      {s.pricing_type !== "quote" && <span className="block text-xs text-slate-500">+ GST {s.gst_rate}% on fee{s.government_fee > 0 ? ` + ${inr(s.government_fee)} govt. fee` : ""}</span>}
+      {s.pricing_type !== "quote" && <span className="block text-xs text-slate-500">{s.gst_rate > 0 ? `+ GST ${s.gst_rate}% on fee` : "No GST"}{s.government_fee > 0 ? ` + ${inr(s.government_fee)} govt. fee` : ""}</span>}
     </div>
   );
 }

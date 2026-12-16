@@ -16,12 +16,12 @@ export default async function TaxRules() {
       <div className="space-y-4">
         {(sets ?? []).map((s) => (
           <details key={s.fy} className="card p-5"><summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2"><span className="text-lg font-semibold">FY {s.fy}</span><span className="flex items-center gap-2 text-xs text-slate-500">Updated {fmtDateTime(s.updated_at)}<StatusBadge status={s.verified ? "approved" : "pending"} label={s.verified ? "Verified" : "Provisional"} />{!s.is_active && <StatusBadge status="closed" label="Hidden" />}</span></summary>
-            <ActionForm action={saveTaxRules} className="mt-4 space-y-3"><Field label="Rule set (JSON)" name="rules" textarea rows={28} defaultValue={JSON.stringify(s.rules, null, 2)} /><div className="flex gap-6"><Check label="Verified by a professional" name="verified" defaultChecked={s.verified} /><Check label="Active (shown in calculator)" name="is_active" defaultChecked={s.is_active} /></div></ActionForm>
+            <ActionForm action={saveTaxRules} className="mt-4 space-y-3"><Field label="Rule set (JSON)" name="rules" textarea mono rows={28} defaultValue={JSON.stringify(s.rules, null, 2)} /><div className="flex gap-6"><Check label="Verified by a professional" name="verified" defaultChecked={s.verified} /><Check label="Active (shown in calculator)" name="is_active" defaultChecked={s.is_active} /></div></ActionForm>
           </details>
         ))}
         <details className="card p-5"><summary className="cursor-pointer text-lg font-semibold text-brand-700">+ Add a new financial year</summary>
           <p className="mt-2 text-sm text-slate-600">Start from the latest year’s rules, change fy/ay and update slabs, rebate, surcharge, deductions and capital-gains rates per the new Finance Act. Then run <code>npm test</code> with new verified examples before relying on it.</p>
-          <ActionForm action={saveTaxRules} className="mt-4 space-y-3"><Field label="Rule set (JSON)" name="rules" textarea rows={28} defaultValue={template} /><div className="flex gap-6"><Check label="Verified by a professional" name="verified" /><Check label="Active" name="is_active" defaultChecked /></div></ActionForm>
+          <ActionForm action={saveTaxRules} className="mt-4 space-y-3"><Field label="Rule set (JSON)" name="rules" textarea mono rows={28} defaultValue={template} /><div className="flex gap-6"><Check label="Verified by a professional" name="verified" /><Check label="Active" name="is_active" defaultChecked /></div></ActionForm>
         </details>
       </div>
       <h2 className="mb-3 mt-10 text-xl font-bold">GST calculator rates</h2>

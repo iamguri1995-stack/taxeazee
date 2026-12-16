@@ -7,19 +7,22 @@ import { buildQuote, type CouponRule, type Quote } from "@/lib/pricing";
 import { notify, notifyAdmin } from "@/lib/notify";
 import { inr } from "@/lib/pricing";
 import type { BookingQuestion } from "@/lib/types";
+import { isGstRegistered } from "@/lib/data";
 
 type Target = { kind: "service" | "package"; slug: string };
 
 async function loadTarget(t: Target) {
   const sb = createSupabaseAdmin();
+  const g = (r: unknown) => (gstOn ? Number(r) : 0);
+  const gstOn = await isGstRegistered();
   if (t.kind === "service") {
     const { data } = await sb.from("services").select("*").eq("slug", t.slug).eq("is_active", true).single();
     if (!data) return null;
-    return { id: data.id as string, title: data.name as string, type: data.pricing_type as string, fee: Number(data.special_price ?? data.professional_fee), gov: Number(data.government_fee), gst: Number(data.gst_rate), extras: (data.additional_charges ?? []) as { label: string; amount: number; optional?: boolean }[], questions: (data.booking_questions ?? []) as BookingQuestion[] };
+    return { id: data.id as string, title: data.name as string, type: data.pricing_type as string, fee: Number(data.special_price ?? data.professional_fee), gov: Number(data.government_fee), gst: g(data.gst_rate), extras: (data.additional_charges ?? []) as { label: string; amount: number; optional?: boolean }[], questions: (data.booking_questions ?? []) as BookingQuestion[] };
   }
   const { data } = await sb.from("packages").select("*").eq("slug", t.slug).eq("is_active", true).single();
   if (!data) return null;
-  return { id: data.id as string, title: `${data.name} package`, type: "fixed", fee: Number(data.price), gov: 0, gst: Number(data.gst_rate), extras: [], questions: [] as BookingQuestion[] };
+  return { id: data.id as string, title: `${data.name} package`, type: "fixed", fee: Number(data.price), gov: 0, gst: g(data.gst_rate), extras: [], questions: [] as BookingQuestion[] };
 }
 
 async function loadCoupon(code?: string | null): Promise<CouponRule | null> {

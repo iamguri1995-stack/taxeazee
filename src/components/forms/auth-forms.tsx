@@ -59,12 +59,13 @@ export function LoginForm({ next }: { next?: string }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next?: string }) {
   const [s, act] = useActionState(signUp, undefined);
   if (s?.ok) return <Msg s={s} />;
   return (
     <div className="space-y-5">
       <form action={act} className="space-y-4">
+        <input type="hidden" name="next" value={next ?? ""} />
         <div><label className="label" htmlFor="full_name">Full name</label><input id="full_name" name="full_name" required autoComplete="name" className="input" /></div>
         <div><label className="label" htmlFor="phone">Mobile number</label><input id="phone" name="phone" inputMode="numeric" maxLength={10} pattern="[6-9]\d{9}" required autoComplete="tel-national" className="input" /></div>
         <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" required autoComplete="email" className="input" /></div>
@@ -74,7 +75,7 @@ export function RegisterForm() {
         <Msg s={s} /><Submit>Create account</Submit>
       </form>
       <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
-      <Google />
+      <Google next={next} />
     </div>
   );
 }

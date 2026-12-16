@@ -26,7 +26,8 @@ export const DEFAULT_SETTINGS: Settings = {
   homepage: { headline: "Your Taxes. Your Business. Your Compliance. Simplified.", subheadline: "Affordable, reliable and hassle-free tax filing, GST, TDS, payroll and company compliance – handled by professionals, for clients across India.", banner: "" },
   about: { body: "" }, terms: { body: "" }, privacy: { body: "" },
   documents: { max_upload_mb: Number(process.env.MAX_UPLOAD_MB || 10), retention_years: 8 },
-  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01" },
+  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01", gst_registered: "yes" },
+  payment: { upi_id: "", bank_details: "", instructions: "" },
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {
@@ -35,9 +36,13 @@ export const getSettings = cache(async (): Promise<Settings> => {
   const s = structuredClone(DEFAULT_SETTINGS) as unknown as Record<string, Record<string, unknown>>;
   for (const row of data ?? []) s[row.key] = { ...(s[row.key] ?? {}), ...(row.value as object) };
   const out = s as unknown as Settings;
+  if ((!out.business.name || out.business.name.startsWith("[")) && process.env.NEXT_PUBLIC_BUSINESS_NAME) out.business.name = process.env.NEXT_PUBLIC_BUSINESS_NAME;
   if (!out.business.whatsapp) out.business.whatsapp = DEFAULT_SETTINGS.business.whatsapp;
   return out;
 });
+
+/** If the firm is not registered under GST, no GST may be charged on its fees. */
+export const isGstRegistered = cache(async (): Promise<boolean> => (await getSettings()).invoice.gst_registered !== "no");
 
 export const getCategories = cache(async (): Promise<Category[]> => {
   if (!isSupabaseConfigured()) return fbCategories;
@@ -50,7 +55,8 @@ export const getServices = cache(async (): Promise<Service[]> => {
   if (!isSupabaseConfigured()) return fbServices;
   const { data, error } = await createSupabasePublic().from("services").select("*, category:service_categories(id,slug,name,description,icon,sort_order,is_active)").eq("is_active", true).order("sort_order");
   if (error) throw error;
-  return data as Service[];
+  const gst = await isGstRegistered();
+  return (gst ? data : data.map((x) => ({ ...x, gst_rate: 0 }))) as Service[];
 });
 
 export const getService = cache(async (slug: string): Promise<Service | null> => (await getServices()).find((s) => s.slug === slug) ?? null);
@@ -58,7 +64,8 @@ export const getService = cache(async (slug: string): Promise<Service | null> =>
 export const getPackages = cache(async (): Promise<Package[]> => {
   if (!isSupabaseConfigured()) return PACKAGES.map((p, i) => ({ id: p.slug, slug: p.slug, name: p.name, tier: p.tier, description: p.description, price: p.price, gst_rate: 18, billing_period: p.period, features: p.features, is_active: true, sort_order: i }));
   const { data } = await createSupabasePublic().from("packages").select("*").eq("is_active", true).order("sort_order");
-  return (data ?? []) as Package[];
+  const gst = await isGstRegistered();
+  return (data ?? []).map((x) => (gst ? x : { ...x, gst_rate: 0 })) as Package[];
 });
 
 export const getTaxRuleSets = cache(async (): Promise<TaxRuleSet[]> => {

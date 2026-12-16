@@ -71,8 +71,8 @@ export function buildQuote(i: QuoteInput): Quote {
   const lines: QuoteLine[] = [{ label: "Professional fee", amount: prof, kind: "professional" }];
   for (const c of i.additionalCharges ?? []) if (c.amount > 0) lines.push({ label: c.label, amount: r2(c.amount), kind: "additional" });
   if (discount) lines.push({ label: `Discount (${i.coupon!.code})`, amount: -discount, kind: "discount" });
-  lines.push({ label: `GST @ ${i.gstRate}% on professional fee`, amount: gst, kind: "gst" });
-  lines.push({ label: "Government fee (at actuals, no GST)", amount: gov, kind: "government" });
+  if (i.gstRate > 0) lines.push({ label: `GST @ ${i.gstRate}% on professional fee`, amount: gst, kind: "gst" });
+  if (gov > 0) lines.push({ label: "Government fee (at actuals, no GST)", amount: gov, kind: "government" });
   return { lines, professionalFee: prof, additional: add, discount, taxableValue: taxable, gst, governmentFee: gov, total: r2(taxable + gst + gov), couponError };
 }
 

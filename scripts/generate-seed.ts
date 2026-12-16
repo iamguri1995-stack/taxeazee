@@ -3,6 +3,7 @@ import { writeFileSync } from "fs";
 import { CATEGORIES, PACKAGES, SERVICES } from "../src/data/catalog";
 import { BUNDLED_RULE_SETS } from "../src/lib/tax/rules";
 import { serviceDetail } from "../src/lib/catalog-content";
+import { STARTER_POSTS } from "../src/data/starter-posts";
 
 const q = (v: unknown) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const j = (v: unknown) => `${q(JSON.stringify(v ?? null))}::jsonb`;
@@ -20,13 +21,16 @@ BUNDLED_RULE_SETS.forEach((r) => out.push(`insert into public.tax_rule_sets (fy,
 const settings = {
   business: { name: "[Business Name]", tagline: "Tax, GST & Business Compliance – Across India", city: "Jammu", state: "Jammu & Kashmir", address: "[Office address], Jammu, J&K", phone: "", email: "", whatsapp: "", gstin: "", hours: "Mon–Sat, 10:00 AM – 6:30 PM", qualifications: "" },
   homepage: { headline: "Your Taxes. Your Business. Your Compliance. Simplified.", subheadline: "Affordable, reliable and hassle-free tax filing, GST, TDS, payroll and company compliance – handled by professionals, for clients across India.", banner: "" },
-  about: { body: "Add your firm's genuine story, qualifications and registrations here from Admin → Content." },
-  terms: { body: "Add your Terms & Conditions from Admin → Content." },
-  privacy: { body: "Add your Privacy Policy from Admin → Content." },
+  // Empty bodies: the public pages then show the built-in default Terms / Privacy text, and About shows a neutral note.
+  about: { body: "" },
+  terms: { body: "" },
+  privacy: { body: "" },
   documents: { max_upload_mb: 10, retention_years: 8 },
-  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01" },
+  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01", gst_registered: "yes" },
+  payment: { upi_id: "", bank_details: "", instructions: "" },
 };
 Object.entries(settings).forEach(([k, v]) => out.push(`insert into public.site_settings (key,value) values (${q(k)},${j(v)}) on conflict (key) do nothing;`));
+STARTER_POSTS.forEach((p) => out.push(`insert into public.blog_posts (slug,title,excerpt,content,category,applicable_fy,status,published_at) values (${q(p.slug)},${q(p.title)},${q(p.excerpt)},${q(p.content)},${q(p.category)},${q(p.applicable_fy)},'published',now()) on conflict (slug) do nothing;`));
 out.push("commit;");
 writeFileSync("supabase/seed.sql", out.join("\n") + "\n");
-console.log(`seed.sql written: ${CATEGORIES.length} categories, ${SERVICES.length} services, ${PACKAGES.length} packages`);
+console.log(`seed.sql written: ${CATEGORIES.length} categories, ${SERVICES.length} services, ${PACKAGES.length} packages, ${STARTER_POSTS.length} articles`);

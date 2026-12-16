@@ -10,6 +10,7 @@ import { isRazorpayConfigured, rzpRefund } from "@/lib/razorpay";
 import { taxRuleSetSchema } from "@/lib/tax/types";
 import { inr } from "@/lib/pricing";
 import { siteUrl, slugify } from "@/lib/utils";
+import { isGstRegistered } from "@/lib/data";
 import type { FormState } from "./auth";
 
 const s = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === "string" ? v.trim() : ""; };
@@ -86,7 +87,8 @@ export async function reviewDocument(docId: string, orderId: string, status: "ap
 
 export async function sendQuote(orderId: string, _: FormState, fd: FormData): Promise<FormState> {
   await requireStaff("orders.manage");
-  const fee = n(fd, "professional_fee"), gov = n(fd, "government_fee"), gstRate = n(fd, "gst_rate") || 18;
+  const rawRate = s(fd, "gst_rate");
+  const fee = n(fd, "professional_fee"), gov = n(fd, "government_fee"), gstRate = !(await isGstRegistered()) ? 0 : rawRate === "" ? 18 : n(fd, "gst_rate");
   if (fee <= 0) return { error: "Enter the professional fee" };
   const gst = Math.round(fee * gstRate) / 100;
   const total = Math.round((fee + gst + gov) * 100) / 100;
@@ -97,7 +99,7 @@ export async function sendQuote(orderId: string, _: FormState, fd: FormData): Pr
   await admin.from("order_items").delete().eq("order_id", orderId);
   await admin.from("order_items").insert([
     { order_id: orderId, description: "Professional fee", kind: "professional", amount: fee },
-    { order_id: orderId, description: `GST @ ${gstRate}% on professional fee`, kind: "gst", amount: gst },
+    ...(gst ? [{ order_id: orderId, description: `GST @ ${gstRate}% on professional fee`, kind: "gst", amount: gst }] : []),
     ...(gov ? [{ order_id: orderId, description: "Government fee (at actuals, no GST)", kind: "government", amount: gov }] : []),
   ]);
   await notify({ userId: o.customer_id, template: "status", vars: { order: o.order_number, status: "Quotation ready", message: `Quotation of ${inr(total, 2)} is ready for your review.` }, link: `/dashboard/orders/${orderId}`, whatsapp: true });
@@ -207,11 +209,12 @@ export async function convertEnquiry(id: string) {
   if (e.service_slug) {
     const { data: svc } = await admin.from("services").select("*").eq("slug", e.service_slug).single();
     if (svc) {
-      const fee = Number(svc.special_price ?? svc.professional_fee), gst = Math.round(fee * Number(svc.gst_rate)) / 100, gov = Number(svc.government_fee);
+      const rate = (await isGstRegistered()) ? Number(svc.gst_rate) : 0;
+      const fee = Number(svc.special_price ?? svc.professional_fee), gst = Math.round(fee * rate) / 100, gov = Number(svc.government_fee);
       const quote = svc.pricing_type === "quote";
       const { data: o } = await admin.from("orders").insert({ customer_id: customerId, service_id: svc.id, title: svc.name, status: quote ? "quote_requested" : "payment_pending", is_quote: quote, quote_status: quote ? "requested" : null, payment_status: quote ? "not_applicable" : "unpaid", professional_fee: quote ? 0 : fee, gst_amount: quote ? 0 : gst, government_fee: quote ? 0 : gov, total: quote ? 0 : fee + gst + gov, answers: { enquiry: e.message ?? "" } }).select("id").single();
       orderId = o?.id ?? null;
-      if (o && !quote) await admin.from("order_items").insert([{ order_id: o.id, description: "Professional fee", kind: "professional", amount: fee }, { order_id: o.id, description: `GST @ ${svc.gst_rate}% on professional fee`, kind: "gst", amount: gst }, { order_id: o.id, description: "Government fee (at actuals, no GST)", kind: "government", amount: gov }]);
+      if (o && !quote) await admin.from("order_items").insert([{ order_id: o.id, description: "Professional fee", kind: "professional", amount: fee }, ...(gst > 0 ? [{ order_id: o.id, description: `GST @ ${rate}% on professional fee`, kind: "gst", amount: gst }] : []), ...(gov > 0 ? [{ order_id: o.id, description: "Government fee (at actuals, no GST)", kind: "government", amount: gov }] : [])]);
     }
   }
   await admin.from("enquiries").update({ status: "converted", converted_order_id: orderId }).eq("id", id);
@@ -463,10 +466,11 @@ export async function processDeletionRequest(customerId: string) {
   const u = await requireStaff("customers.manage");
   const admin = createSupabaseAdmin();
   // Anonymise personal data while retaining financial records required by law.
-  await admin.from("profiles").update({ full_name: "Deleted user", phone: null, pan: null, gstin: null, address: null, city: null, pincode: null, business_name: null, is_active: false, marketing_consent: false }).eq("id", customerId);
+  const anonEmail = `deleted-${customerId.slice(0, 8)}@invalid.local`;
+  await admin.from("profiles").update({ full_name: "Deleted user", email: anonEmail, phone: null, pan: null, gstin: null, address: null, city: null, pincode: null, business_name: null, is_active: false, marketing_consent: false }).eq("id", customerId);
   const { data: docs } = await admin.from("documents").select("id, storage_path").eq("customer_id", customerId).is("deleted_at", null).eq("is_deliverable", false);
   if (docs?.length) { await admin.storage.from("documents").remove(docs.map((d) => d.storage_path)); await admin.from("documents").update({ deleted_at: new Date().toISOString() }).in("id", docs.map((d) => d.id)); }
-  await admin.auth.admin.updateUserById(customerId, { ban_duration: "876000h" });
+  await admin.auth.admin.updateUserById(customerId, { email: anonEmail, phone: "", user_metadata: {}, ban_duration: "876000h" });
   await admin.from("audit_logs").insert({ actor_id: u.id, action: "dpdp_erasure", entity: "profiles", entity_id: customerId });
   revalidatePath(`/admin/customers/${customerId}`);
 }

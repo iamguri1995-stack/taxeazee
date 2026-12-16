@@ -30,6 +30,10 @@
   .prose-lite h3 { @apply mb-2 mt-6 text-xl font-semibold; }
   .prose-lite ul { @apply mb-4 list-disc space-y-1 pl-6; }
   .prose-lite ol { @apply mb-4 list-decimal space-y-1 pl-6; }
+  .prose-lite .table-wrap { @apply mb-5 overflow-x-auto rounded-xl border border-slate-200; }
+  .prose-lite table { @apply w-full text-left text-sm; }
+  .prose-lite th { @apply bg-slate-50 px-4 py-2.5 font-semibold text-slate-700; }
+  .prose-lite td { @apply border-t border-slate-100 px-4 py-2.5; }
   .prose-lite a { @apply font-medium text-brand-700 underline underline-offset-2; }
 }
 .bg-grid { background-image: linear-gradient(rgba(31,54,158,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(31,54,158,.05) 1px, transparent 1px); background-size: 32px 32px; }
