@@ -8,7 +8,7 @@
  */
 import { validateGstin } from "./gstin";
 
-export const GSTR1_JSON_VERSION = "GST3.2.2";
+export const GSTR1_JSON_VERSION = "GST3.2.4"; // as produced by the GST offline tool (checked against a Nov 2026 return)
 export const VALID_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
 export const B2CL_LIMIT = 100000; // invoice value above which an inter-state B2C invoice goes to B2CL (from 1-Aug-2024)
 
@@ -82,7 +82,23 @@ const DOC_NATURE: [RegExp, number][] = [
 ];
 const NIL_TYPES: [RegExp, string][] = [[/inter.*unregistered/i, "INTRB2C"], [/intra.*unregistered/i, "INTRAB2C"], [/inter.*registered/i, "INTRB2B"], [/intra.*registered/i, "INTRAB2B"]];
 
-export interface ConvertInput { gstin: string; fp: string; sheets: Sheets }
+export interface ConvertInput { gstin: string; fp: string; sheets: Sheets; /** How to treat an old single "hsn" sheet: auto-detect, or put all rows in B2B / B2C. */ singleHsnAs?: "auto" | "b2b" | "b2c" }
+
+/** Portal item number: one item per tax rate, numbered rate × 100 + 1 (5% → 501, 18% → 1801). */
+const itemNum = (rt: number) => Math.round(rt * 100) + 1;
+type Det = { rt: number; txval: number; iamt?: number; camt?: number; samt?: number; csamt: number };
+type Itm = { num: number; itm_det: Det };
+/** Add an item line, merging lines of the same rate within one invoice / note as the portal requires. */
+function pushItem(itms: Itm[], det: Det) {
+  const n = itemNum(det.rt); const cur = itms.find((i) => i.num === n);
+  if (!cur) { itms.push({ num: n, itm_det: { ...det } }); return; }
+  for (const k of ["txval", "iamt", "camt", "samt", "csamt"] as const) if (det[k] !== undefined) cur.itm_det[k] = r2((cur.itm_det[k] ?? 0) + det[k]!);
+}
+const DOC_TYPES: Record<number, string> = {
+  1: "Invoices for outward supply", 2: "Invoices for inward supply from unregistered person", 3: "Revised Invoice", 4: "Debit Note", 5: "Credit Note",
+  6: "Receipt voucher", 7: "Payment Voucher", 8: "Refund voucher", 9: "Delivery Challan for job work", 10: "Delivery Challan for supply on approval",
+  11: "Delivery Challan in case of liquid gas", 12: "Delivery Challan in cases other than by way of supply (excluding at S no. 9 to 11)",
+};
 export interface ConvertResult { json: Record<string, unknown>; summary: Gstr1Summary; issues: Issue[] }
 
 export function convertGstr1(input: ConvertInput): ConvertResult {
@@ -94,7 +110,7 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
   if (!/^(0[1-9]|1[0-2])\d{4}$/.test(input.fp)) err("Setup", undefined, "Return period must be MMYYYY, e.g. 042026");
   const home = gstin.slice(0, 2);
   const fpEnd = /^\d{6}$/.test(input.fp) ? Date.UTC(Number(input.fp.slice(2)), Number(input.fp.slice(0, 2)), 0) : Infinity;
-  const S = input.sheets;
+  const S: Sheets = { ...input.sheets };
   const sec: Record<string, SectionSummary> = {};
   const add = (key: string, label: string, a: { value?: number; taxable?: number; igst?: number; cgst?: number; sgst?: number; cess?: number }, records = 1) => {
     const s = (sec[key] ??= { key, label, records: 0, value: 0, taxable: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 });
@@ -143,7 +159,7 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
       if (!inv) { inv = { inv: { inum, idt, val: r2(val), pos: pos ?? "", rchrg: yn(get(r, "reversecharge")), inv_typ: typ ?? "R", ...(ap ? { diff_percent: ap / 100 } : {}), ...(str(get(r, "ecommercegstin")) ? { etin: str(get(r, "ecommercegstin")).toUpperCase() } : {}) }, itms: [] }; invs.set(inum.toUpperCase(), inv); add("b2b", "B2B, SEZ, Deemed exports (4A, 4B, 6B, 6C)", { value: val }, 1); }
       else if (inv.inv.idt !== idt || Number(inv.inv.val) !== r2(val)) warn(sh, r._row, `Invoice ${inum}: date / value differ between its rows – first row used`);
       const itm = inter ? { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) } : { txval: r2(txval), rt, camt: t.camt, samt: t.samt, csamt: r2(cess) };
-      inv.itms.push({ num: inv.itms.length + 1, itm_det: itm });
+      pushItem(inv.itms as Itm[], itm);
       add("b2b", "", { taxable: txval, igst: t.iamt, cgst: t.camt, sgst: t.samt, cess }, 0);
     }
     json.b2b = [...byCtin].map(([ctin, invs]) => ({ ctin, inv: [...invs.values()].map((x) => ({ ...x.inv, itms: x.itms })) }));
@@ -163,7 +179,7 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
       const invs = byPos.get(pos ?? "") ?? new Map(); byPos.set(pos ?? "", invs);
       let inv = invs.get(inum.toUpperCase());
       if (!inv) { inv = { inv: { inum, idt, val: r2(val), ...(ap ? { diff_percent: ap / 100 } : {}), ...(str(get(r, "ecommercegstin")) ? { etin: str(get(r, "ecommercegstin")).toUpperCase() } : {}) }, itms: [] }; invs.set(inum.toUpperCase(), inv); add("b2cl", "B2C Large (5)", { value: val }); }
-      inv.itms.push({ num: inv.itms.length + 1, itm_det: { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) } });
+      pushItem(inv.itms as Itm[], { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) });
       add("b2cl", "", { taxable: txval, igst: t.iamt, cess }, 0);
     }
     json.b2cl = [...byPos].map(([pos, invs]) => ({ pos, inv: [...invs.values()].map((x) => ({ ...x.inv, itms: x.itms })) }));
@@ -206,7 +222,7 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
       let nt = notes.get(nt_num.toUpperCase());
       const sign = ntty === "C" ? -1 : 1;
       if (!nt) { nt = { nt: { ntty, nt_num, nt_dt, val: r2(val), pos: pos ?? "", rchrg: yn(get(r, "reversecharge")), inv_typ: typ ?? "R", ...(ap ? { diff_percent: ap / 100 } : {}) }, itms: [] }; notes.set(nt_num.toUpperCase(), nt); add("cdnr", "Credit/debit notes – registered (9B)", { value: sign * val }); }
-      nt.itms.push({ num: nt.itms.length + 1, itm_det: inter ? { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) } : { txval: r2(txval), rt, camt: t.camt, samt: t.samt, csamt: r2(cess) } });
+      pushItem(nt.itms as Itm[], inter ? { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) } : { txval: r2(txval), rt, camt: t.camt, samt: t.samt, csamt: r2(cess) });
       add("cdnr", "", { taxable: sign * txval, igst: sign * t.iamt, cgst: sign * t.camt, sgst: sign * t.samt, cess: sign * cess }, 0);
     }
     json.cdnr = [...byCtin].map(([ctin, notes]) => ({ ctin, nt: [...notes.values()].map((x) => ({ ...x.nt, itms: x.itms })) }));
@@ -228,7 +244,7 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
       const t = typ === "EXPWOP" ? { iamt: 0, camt: 0, samt: 0 } : tax(txval, rt, ap, true); const sign = ntty === "C" ? -1 : 1;
       let nt = notes.get(nt_num.toUpperCase());
       if (!nt) { nt = { nt: { typ, ntty, nt_num, nt_dt, val: r2(val), ...(pos ? { pos } : {}), ...(ap ? { diff_percent: ap / 100 } : {}) }, itms: [] }; notes.set(nt_num.toUpperCase(), nt); add("cdnur", "Credit/debit notes – unregistered (9B)", { value: sign * val }); }
-      nt.itms.push({ num: nt.itms.length + 1, itm_det: { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) } });
+      pushItem(nt.itms as Itm[], { txval: r2(txval), rt, iamt: t.iamt, csamt: r2(cess) });
       add("cdnur", "", { taxable: sign * txval, igst: sign * t.iamt, cess: sign * cess }, 0);
     }
     json.cdnur = [...notes.values()].map((x) => ({ ...x.nt, itms: x.itms }));
@@ -274,18 +290,32 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
 
   // ---------------- Nil rated / exempt / non-GST
   if (S.exemp?.length) {
-    const inv: Record<string, unknown>[] = [];
+    const inv: Record<string, unknown>[] = []; const byType = new Map<string, { nil_amt: number; expt_amt: number; ngsup_amt: number }>();
     for (const r of S.exemp) {
       const d = str(get(r, "description")); const sply_ty = NIL_TYPES.find(([re]) => re.test(d))?.[1];
       if (!sply_ty) { err("exemp", r._row, `Unrecognised description "${d}"`); continue; }
       const nil_amt = num(get(r, "nilratedsupplies")) || 0, expt_amt = num(get(r, "exemptedotherthannilratednongstsupply", "exempted")) || 0, ngsup_amt = num(get(r, "nongstsupplies")) || 0;
-      if (nil_amt || expt_amt || ngsup_amt) { inv.push({ sply_ty, nil_amt: r2(nil_amt), expt_amt: r2(expt_amt), ngsup_amt: r2(ngsup_amt) }); add("exemp", "Nil rated / exempt / non-GST (8)", { value: nil_amt + expt_amt + ngsup_amt, taxable: 0 }); }
+      const cur = byType.get(sply_ty) ?? { nil_amt: 0, expt_amt: 0, ngsup_amt: 0 }; byType.set(sply_ty, cur);
+      cur.nil_amt += nil_amt; cur.expt_amt += expt_amt; cur.ngsup_amt += ngsup_amt;
+      if (nil_amt || expt_amt || ngsup_amt) add("exemp", "Nil rated / exempt / non-GST (8)", { value: nil_amt + expt_amt + ngsup_amt, taxable: 0 });
     }
-    if (inv.length) json.nil = { inv };
+    // The offline tool writes all four supply types, including zero rows.
+    for (const t of ["INTRB2B", "INTRAB2B", "INTRB2C", "INTRAB2C"]) { const v = byType.get(t) ?? { nil_amt: 0, expt_amt: 0, ngsup_amt: 0 }; inv.push({ sply_ty: t, expt_amt: r2(v.expt_amt), nil_amt: r2(v.nil_amt), ngsup_amt: r2(v.ngsup_amt) }); }
+    if (sec.exemp) json.nil = { inv };
   }
 
   // ---------------- HSN summary (split B2B / B2C from May 2025)
-  if (S.hsn_old?.length) err("hsn", undefined, "This file uses the old single HSN sheet. From May 2025 the portal needs HSN split into B2B and B2C – please use GSTR-1 template v2.1.");
+  if (S.hsn_old?.length && !S.hsn_b2b?.length && !S.hsn_b2c?.length) {
+    // Old template: one "hsn" sheet. The portal needs separate B2B and B2C HSN tables, which cannot be derived from a combined sheet.
+    const b2bTx = ["b2b", "cdnr"].reduce((a, k) => a + Math.abs(sec[k]?.taxable ?? 0), 0), b2cTx = ["b2cl", "b2cs", "cdnur", "exp"].reduce((a, k) => a + Math.abs(sec[k]?.taxable ?? 0), 0);
+    const mode = input.singleHsnAs ?? "auto";
+    const target = mode === "b2b" || mode === "b2c" ? mode : b2cTx === 0 ? "b2b" : b2bTx === 0 ? "b2c" : null;
+    if (!target) err("hsn", undefined, `This file has one combined HSN sheet, but the return has both B2B (₹${r2(b2bTx).toLocaleString("en-IN")}) and B2C (₹${r2(b2cTx).toLocaleString("en-IN")}) sales. The portal needs HSN split into B2B and B2C. Either use template v2.1 with "hsn(b2b)" and "hsn(b2c)" sheets, or choose "If the Excel has one combined HSN sheet → B2B / B2C" on the upload form and correct the HSN tables on the portal.`);
+    else {
+      S[target === "b2b" ? "hsn_b2b" : "hsn_b2c"] = S.hsn_old;
+      if (mode !== "auto") warn("hsn", undefined, `The combined HSN sheet was placed in the HSN ${target.toUpperCase()} table as you chose. ${target === "b2b" && b2cTx ? `B2C sales of ₹${r2(b2cTx).toLocaleString("en-IN")} have no HSN B2C rows – correct the HSN tables on the portal before filing.` : target === "b2c" && b2bTx ? `B2B sales of ₹${r2(b2bTx).toLocaleString("en-IN")} have no HSN B2B rows – correct the HSN tables on the portal before filing.` : ""}`.trim());
+    }
+  }
   const hsn: Record<string, unknown> = {}; let hsnTaxable = 0;
   for (const [k, jsonKey, label] of [["hsn_b2b", "hsn_b2b", "HSN summary – B2B (12)"], ["hsn_b2c", "hsn_b2c", "HSN summary – B2C (12)"]] as const) {
     if (!S[k]?.length) continue;
@@ -299,11 +329,11 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
       const exp = r2((txval * rt) / 100); if (Math.abs(iamt + camt + samt - exp) > Math.max(1, exp * 0.01) && rt > 0) warn(sh, r._row, `Tax amount ₹${r2(iamt + camt + samt)} does not match ${rt}% of taxable value (₹${exp})`);
       hsnTaxable += txval; add(k, label, { taxable: txval, igst: iamt, cgst: camt, sgst: samt, cess: csamt });
       const desc = str(get(r, "description"));
-      return { num: i + 1, hsn_sc, ...(desc ? { desc: desc.slice(0, 30) } : {}), uqc, qty: r2(num(get(r, "totalquantity")) || 0), rt, txval: r2(txval), iamt: r2(iamt), camt: r2(camt), samt: r2(samt), csamt: r2(csamt) };
+      return { num: i + 1, hsn_sc, desc: desc.slice(0, 30), uqc, qty: r2(num(get(r, "totalquantity")) || 0), rt, txval: r2(txval), iamt: r2(iamt), camt: r2(camt), samt: r2(samt), csamt: r2(csamt) };
     });
   }
   if (Object.keys(hsn).length) json.hsn = hsn;
-  else if (S.b2b?.length || S.b2cs?.length || S.b2cl?.length) warn("hsn", undefined, "No HSN summary found – Table 12 is mandatory when there are outward supplies");
+  else if (!S.hsn_old?.length && (S.b2b?.length || S.b2cs?.length || S.b2cl?.length)) warn("hsn", undefined, "No HSN summary found – Table 12 is mandatory when there are outward supplies");
   const outward = ["b2b", "b2cl", "b2cs", "exp", "cdnr", "cdnur"].reduce((a, k) => a + (sec[k]?.taxable ?? 0), 0);
   if (Object.keys(hsn).length && Math.abs(outward - hsnTaxable) > 1) warn("hsn", undefined, `HSN taxable value ₹${r2(hsnTaxable).toLocaleString("en-IN")} does not match invoices / notes ₹${r2(outward).toLocaleString("en-IN")} – the portal may flag this`);
 
@@ -319,7 +349,7 @@ export function convertGstr1(input: ConvertInput): ConvertResult {
       list.push({ num: list.length + 1, from, to, totnum, cancel, net_issue: totnum - cancel });
       add("docs", "Documents issued (13)", {});
     }
-    json.doc_issue = { doc_det: [...groups].sort(([a], [b]) => a - b).map(([doc_num, docs]) => ({ doc_num, docs })) };
+    json.doc_issue = { doc_det: [...groups].sort(([a], [b]) => a - b).map(([doc_num, docs]) => ({ doc_num, doc_typ: DOC_TYPES[doc_num], docs })) };
   }
 
   if (S.amendments?.length) warn("amendments", undefined, `${S.amendments.length} row(s) found in amendment sheets (B2BA, CDNRA…). These are not converted – enter amendments directly on the portal.`);
@@ -351,7 +381,21 @@ export function summariseGstr1Json(j: Record<string, unknown>): { summary: Gstr1
   push("cdnur", "Credit/debit notes – unregistered", arr(j.cdnur));
   push("exp", "Exports", arr(j.exp).flatMap((c) => arr(c.inv)));
   push("at", "Advances received", arr(j.at)); push("atadj", "Advances adjusted", arr(j.txpd), -1);
+  const nil = arr((j.nil as Record<string, unknown> | undefined)?.inv).reduce((a, x) => a + Number(x.nil_amt ?? 0) + Number(x.expt_amt ?? 0) + Number(x.ngsup_amt ?? 0), 0);
+  if (nil) sec.push({ key: "exemp", label: "Nil rated / exempt / non-GST", records: 1, value: r2(nil), taxable: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 });
   const total = sec.reduce((a, s) => ({ records: a.records + s.records, value: r2(a.value + s.value), taxable: r2(a.taxable + s.taxable), igst: r2(a.igst + s.igst), cgst: r2(a.cgst + s.cgst), sgst: r2(a.sgst + s.sgst), cess: r2(a.cess + s.cess) }), { records: 0, value: 0, taxable: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 });
   if (!sec.length) issues.push({ level: "warning", sheet: "JSON", message: "No invoice sections found in this file" });
+  // HSN and documents: shown for cross-checking, not added to the totals.
+  const hsnObj = (j.hsn ?? {}) as Record<string, unknown>;
+  for (const [k, label] of [["hsn_b2b", "HSN summary – B2B"], ["hsn_b2c", "HSN summary – B2C"], ["data", "HSN summary"]] as const) {
+    const rows = arr(hsnObj[k]); if (!rows.length) continue;
+    const t = rows.reduce<{ taxable: number; igst: number; cgst: number; sgst: number; cess: number }>((a, h) => ({ taxable: a.taxable + Number(h.txval ?? 0), igst: a.igst + Number(h.iamt ?? 0), cgst: a.cgst + Number(h.camt ?? 0), sgst: a.sgst + Number(h.samt ?? 0), cess: a.cess + Number(h.csamt ?? 0) }), { taxable: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 });
+    sec.push({ key: k === "data" ? "hsn_b2b" : k, label, records: rows.length, value: 0, taxable: r2(t.taxable), igst: r2(t.igst), cgst: r2(t.cgst), sgst: r2(t.sgst), cess: r2(t.cess) });
+  }
+  const hsnTax = sec.filter((x) => x.key.startsWith("hsn")).reduce((a, x) => a + x.igst + x.cgst + x.sgst, 0);
+  const invTax = total.igst + total.cgst + total.sgst;
+  if (sec.some((x) => x.key.startsWith("hsn")) && Math.abs(hsnTax - invTax) > 1) issues.push({ level: "warning", sheet: "HSN", message: `HSN tax ₹${r2(hsnTax).toLocaleString("en-IN")} does not match invoices and notes ₹${r2(invTax).toLocaleString("en-IN")}` });
+  const docs = arr((j.doc_issue as Record<string, unknown> | undefined)?.doc_det).flatMap((d) => arr(d.docs));
+  if (docs.length) sec.push({ key: "docs", label: `Documents issued – ${docs.reduce((a, d) => a + Number(d.net_issue ?? 0), 0)} net`, records: docs.length, value: 0, taxable: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 });
   return { summary: { gstin, fp, sections: sec, total }, issues };
 }

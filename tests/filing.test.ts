@@ -51,6 +51,8 @@ describe("GSTR-1 conversion", () => {
     expect(dl.itms).toHaveLength(2);
     expect(dl.itms[0].itm_det).toEqual({ txval: 1000, rt: 12, iamt: 120, csamt: 0 });
     expect(dl.itms[1].itm_det).toEqual({ txval: 500, rt: 28, iamt: 140, csamt: 0 });
+    expect(dl.itms.map((i) => i.num)).toEqual([1201, 2801]); // portal numbering: rate × 100 + 1
+    expect(jk.itms[0].num).toBe(1801);
     expect(r.summary.total).toMatchObject({ records: 2, taxable: 11500, igst: 260, cgst: 900, sgst: 900 });
   });
   it("applies the 65% applicable tax rate and handles SEZ without payment", () => {
@@ -84,8 +86,11 @@ describe("GSTR-1 conversion", () => {
     const nt = (r.json.cdnr as { nt: Record<string, unknown>[] }[])[0].nt[0];
     expect(nt).toMatchObject({ ntty: "C", nt_num: "CN-1", nt_dt: "10-04-2026", pos: "07", inv_typ: "R" });
     expect(r.summary.sections.find((s) => s.key === "cdnr")).toMatchObject({ taxable: -1000, igst: -180 });
-    expect(r.json.nil).toEqual({ inv: [{ sply_ty: "INTRAB2C", nil_amt: 2500, expt_amt: 0, ngsup_amt: 0 }] });
-    expect(r.json.doc_issue).toEqual({ doc_det: [{ doc_num: 1, docs: [{ num: 1, from: "INV/001", to: "INV/050", totnum: 50, cancel: 2, net_issue: 48 }] }] });
+    expect(r.json.nil).toEqual({ inv: [
+      { sply_ty: "INTRB2B", expt_amt: 0, nil_amt: 0, ngsup_amt: 0 }, { sply_ty: "INTRAB2B", expt_amt: 0, nil_amt: 0, ngsup_amt: 0 },
+      { sply_ty: "INTRB2C", expt_amt: 0, nil_amt: 0, ngsup_amt: 0 }, { sply_ty: "INTRAB2C", expt_amt: 0, nil_amt: 2500, ngsup_amt: 0 },
+    ] });
+    expect(r.json.doc_issue).toEqual({ doc_det: [{ doc_num: 1, doc_typ: "Invoices for outward supply", docs: [{ num: 1, from: "INV/001", to: "INV/050", totnum: 50, cancel: 2, net_issue: 48 }] }] });
   });
   it("reports errors: bad GSTIN, duplicate invoice, wrong rate, date after period, B2CL in own state", () => {
     const r = convertGstr1({ ...base, sheets: {
@@ -109,9 +114,28 @@ describe("GSTR-1 conversion", () => {
       hsn_b2c: [{ _row: 5, hsn: "998231", uqc: "NA-NOT APPLICABLE", totalquantity: 0, rate: 18, taxablevalue: 900, centraltaxamount: 81, stateuttaxamount: 81 }],
     } });
     expect(r.issues.some((i) => /HSN taxable value/.test(i.message))).toBe(true);
-    expect((r.json.hsn as { hsn_b2c: Record<string, unknown>[] }).hsn_b2c[0]).toEqual({ num: 1, hsn_sc: "998231", uqc: "NA", qty: 0, rt: 18, txval: 900, iamt: 0, camt: 81, samt: 81, csamt: 0 });
-    const old = convertGstr1({ ...base, sheets: { hsn_old: [{ _row: 5, hsn: "1001" }] } });
-    expect(old.issues.some((i) => i.level === "error" && /template v2.1/.test(i.message))).toBe(true);
+    expect((r.json.hsn as { hsn_b2c: Record<string, unknown>[] }).hsn_b2c[0]).toEqual({ num: 1, hsn_sc: "998231", desc: "", uqc: "NA", qty: 0, rt: 18, txval: 900, iamt: 0, camt: 81, samt: 81, csamt: 0 });
+  });
+  it("old single HSN sheet: auto when sales are all B2B, error when mixed unless staff choose a table", () => {
+    const b2b = [{ _row: 5, gstinuinofrecipient: BUYER_JK, invoicenumber: "A1", invoicedate: "05-Apr-26", invoicevalue: 1180, placeofsupply: "01", invoicetype: "Regular B2B", rate: 18, taxablevalue: 1000 }];
+    const b2cs = [{ _row: 5, type: "OE", placeofsupply: "01", rate: 18, taxablevalue: 500 }];
+    const hsn_old = [{ _row: 5, hsn: "85161000", uqc: "NOS-NUMBERS", totalquantity: 3, rate: 18, taxablevalue: 1500, centraltaxamount: 135, stateuttaxamount: 135 }];
+    const onlyB2b = convertGstr1({ ...base, sheets: { b2b, hsn_old: [{ ...hsn_old[0], taxablevalue: 1000, centraltaxamount: 90, stateuttaxamount: 90 }] } });
+    expect(onlyB2b.issues).toEqual([]);
+    expect((onlyB2b.json.hsn as Record<string, unknown>).hsn_b2b).toHaveLength(1);
+    const mixed = convertGstr1({ ...base, sheets: { b2b, b2cs, hsn_old } });
+    expect(mixed.issues.some((i) => i.level === "error" && /combined HSN sheet/.test(i.message))).toBe(true);
+    const chosen = convertGstr1({ ...base, sheets: { b2b, b2cs, hsn_old }, singleHsnAs: "b2b" });
+    expect(chosen.issues.filter((i) => i.level === "error")).toEqual([]);
+    expect(chosen.issues.some((i) => /B2C sales of ₹500/.test(i.message))).toBe(true);
+    expect((chosen.json.hsn as { hsn_b2b: Record<string, unknown>[] }).hsn_b2b[0]).toMatchObject({ hsn_sc: "85161000", uqc: "NOS", qty: 3, txval: 1500 });
+  });
+  it("merges same-rate lines of one invoice into one item, as the offline tool does", () => {
+    const row = { gstinuinofrecipient: BUYER_JK, invoicenumber: "M1", invoicedate: "05-Apr-26", invoicevalue: 2360, placeofsupply: "01", invoicetype: "Regular B2B", rate: 18 };
+    const r = convertGstr1({ ...base, sheets: { b2b: [{ _row: 5, ...row, taxablevalue: 1200 }, { _row: 6, ...row, taxablevalue: 800 }] } });
+    const itms = (r.json.b2b as { inv: { itms: { num: number; itm_det: Record<string, number> }[] }[] }[])[0].inv[0].itms;
+    expect(itms).toEqual([{ num: 1801, itm_det: { txval: 2000, rt: 18, camt: 180, samt: 180, csamt: 0 } }]);
+    expect(r.json.version).toBe("GST3.2.4");
   });
   it("summarising the generated JSON gives the same totals", () => {
     const r = convertGstr1({ ...base, sheets: {

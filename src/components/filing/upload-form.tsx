@@ -46,12 +46,13 @@ export function FilingUploadForm({ orders, customers, defaultOrder }: { orders: 
         <div><label className="label" htmlFor="period">Return period (MMYYYY)</label><input id="period" name="period" className="input" inputMode="numeric" maxLength={6} value={period} onChange={(e) => setPeriod(e.target.value.replace(/\D/g, ""))} /></div>
       </>}
       {type === "GSTR1" && <div><label className="label" htmlFor="hr">Header row number (Excel)</label><input id="hr" name="header_row" type="number" min={1} max={12} defaultValue={4} className="input" /><p className="mt-1 text-xs text-slate-500">4 in the official GSTN template. Detected automatically if different.</p></div>}
+      {type === "GSTR1" && <div><label className="label" htmlFor="hsnm">If the Excel has one combined HSN sheet</label><select id="hsnm" name="hsn_mode" className="input" defaultValue="auto"><option value="auto">Auto – use it only if all sales are B2B or all B2C</option><option value="b2b">Put all HSN rows in the B2B table</option><option value="b2c">Put all HSN rows in the B2C table</option></select><p className="mt-1 text-xs text-slate-500">Template v2.1 has separate “hsn(b2b)” and “hsn(b2c)” sheets – use that when you can.</p></div>}
       <div className="sm:col-span-2">
         <button type="button" onClick={() => ref.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); setFile(e.dataTransfer.files[0] ?? null); }}
           className="flex w-full flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center hover:border-brand-400 hover:bg-brand-50/40">
           <FileUp className="h-6 w-6 text-brand-700" aria-hidden />
           <span className="font-semibold text-slate-900">{file ? file.name : "Choose Excel (.xlsx) or JSON file"}</span>
-          <span className="text-xs text-slate-500">{type === "GSTR1" ? "GSTN GSTR-1 Excel template v2.1 (HSN split B2B/B2C), or GSTR-1 JSON" : "JSON exported from the government utility or your filing software"} · drag & drop or click</span>
+          <span className="text-xs text-slate-500">{type === "GSTR1" ? "GSTN GSTR-1 Excel offline template, or GSTR-1 JSON" : "JSON exported from the government utility or your filing software"} · drag & drop or click</span>
         </button>
         <input ref={ref} type="file" accept=".xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </div>

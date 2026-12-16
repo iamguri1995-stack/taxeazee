@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
   let gstin = String(fd.get("gstin") ?? "").trim().toUpperCase() || null;
   let period = String(fd.get("period") ?? "").trim() || null;
   const headerRow = Number(fd.get("header_row") ?? 4) || 4;
+  const hsnModeRaw = String(fd.get("hsn_mode") ?? "auto"); const singleHsnAs = hsnModeRaw === "b2b" || hsnModeRaw === "b2c" ? hsnModeRaw : "auto";
 
   // Access check through the RLS-scoped client: staff must be able to see the order / customer.
   const scoped = await createSupabaseServer();
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
       if (returnType !== "GSTR1") return NextResponse.json({ error: "Excel import is available for GSTR-1 (GSTN template). For other returns upload the JSON." }, { status: 400 });
       if (!gstin || !period) return NextResponse.json({ error: "Enter the client's GSTIN and the return period (MMYYYY) for GSTR-1" }, { status: 400 });
       const { sheets, found } = await readGstr1Workbook(buf, headerRow);
-      const r = convertGstr1({ gstin, fp: period, sheets });
+      const r = convertGstr1({ gstin, fp: period, sheets, singleHsnAs });
       summary = { kind: "gstr1", ...r.summary, sheetsFound: found }; issues = r.issues;
       if (!r.issues.some((i) => i.level === "error")) output = JSON.stringify(r.json);
     } else {

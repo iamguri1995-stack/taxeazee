@@ -11,7 +11,7 @@ import { buildQuote, inr } from "@/lib/pricing";
 import { siteUrl, waLink } from "@/lib/utils";
 
 export const revalidate = 300;
-export async function generateStaticParams() { return (await getServices()).map((s) => ({ slug: s.slug })); }
+export async function generateStaticParams() { try { return (await getServices()).map((s) => ({ slug: s.slug })); } catch { return []; } } // pages render on demand if the database is unreachable at build time
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = await getService((await params).slug);
   if (!s) return {};
