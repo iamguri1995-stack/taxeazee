@@ -1,0 +1,3 @@
+export const BLOG_CATEGORIES = ["Income Tax Updates", "ITR Filing Guides", "GST Updates", "GST Return Filing", "TDS Updates", "EPF and ESIC", "Company Registration", "LLP Compliance", "ROC Compliance", "Business and Startup Guides"];
+export const ENTITY_TYPES: [string, string][] = [["individual", "Individual"], ["proprietorship", "Proprietorship"], ["partnership", "Partnership firm"], ["llp", "LLP"], ["private_limited", "Private Limited Company"], ["opc", "One Person Company"], ["huf", "HUF"], ["trust", "Trust / Society"], ["other", "Other"]];
+export const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png"] as const;
