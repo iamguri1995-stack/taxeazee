@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LogOut, Menu, X, LayoutDashboard, ClipboardList, FolderLock, Receipt, LifeBuoy, Bell, UserRound, PlusCircle, Inbox, Users, IndianRupee, Layers, Tags, PanelsTopLeft, Newspaper, Calculator, BarChart3, ShieldCheck, ScrollText, FileSpreadsheet, type LucideIcon } from "lucide-react";
@@ -28,14 +29,14 @@ export function AppShell({ brand, area, nav, user, children }: { brand: string; 
   return (
     <div className="min-h-screen bg-slate-50">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <Link href="/" className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5"><span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand-700 to-brand-900 text-sm font-bold text-white">₹</span><span className="truncate font-display font-bold text-slate-900">{brand}</span></Link>
+        <Link href="/" className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5"><LogoMark className="h-8 w-8 shrink-0" /><Wordmark name={brand} className="truncate font-display font-bold text-slate-900" /></Link>
         <p className="px-6 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{area}</p>
         <div className="flex-1 overflow-y-auto">{Nav}</div>
         <div className="border-t border-slate-200 p-4"><p className="truncate text-sm font-semibold text-slate-900">{user.name || "Account"}</p><p className="text-xs text-slate-500">{user.role}</p>
           <form action="/auth/signout" method="post"><button className="btn-ghost btn-sm mt-2 w-full justify-start px-0"><LogOut className="h-4 w-4" />Sign out</button></form></div>
       </aside>
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-        <span className="font-display font-bold">{brand}</span>
+        <span className="flex items-center gap-2"><LogoMark className="h-7 w-7" /><Wordmark name={brand} className="font-display font-bold" /></span>
         <button className="btn-ghost px-2" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
       </header>
       {open && <div className="fixed inset-x-0 top-14 z-20 max-h-[80vh] overflow-y-auto border-b border-slate-200 bg-white shadow-lift lg:hidden">{Nav}<form action="/auth/signout" method="post" className="p-3"><button className="btn-outline w-full">Sign out</button></form></div>}

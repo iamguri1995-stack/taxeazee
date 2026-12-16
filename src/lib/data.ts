@@ -22,11 +22,11 @@ const fbServices: Service[] = SERVICES.map((s, i) => {
   };
 });
 export const DEFAULT_SETTINGS: Settings = {
-  business: { name: process.env.NEXT_PUBLIC_BUSINESS_NAME || "[Business Name]", tagline: "Tax, GST & Business Compliance – Across India", city: "Jammu", state: "Jammu & Kashmir", address: "[Office address], Jammu, J&K", phone: "", email: "", whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "", gstin: "", hours: "Mon–Sat, 10:00 AM – 6:30 PM", qualifications: "" },
+  business: { ...{ name: "TaxEazee", tagline: "Tax, GST & Business Compliance – Across India", city: "Jammu", state: "Jammu & Kashmir", address: "Jammu, Jammu & Kashmir 180001", phone: "+91 84928 91894", email: "taxeazeeindia@gmail.com", whatsapp: "918492891894", gstin: "", hours: "Mon–Sat, 10:00 AM – 6:30 PM", qualifications: "", maps_url: "https://maps.app.goo.gl/xkRhcBaqykVXCmeL9", languages: "English, Hindi, Dogri, Urdu, Punjabi" }, name: process.env.NEXT_PUBLIC_BUSINESS_NAME || "TaxEazee", whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918492891894" },
   homepage: { headline: "Your Taxes. Your Business. Your Compliance. Simplified.", subheadline: "Affordable, reliable and hassle-free tax filing, GST, TDS, payroll and company compliance – handled by professionals, for clients across India.", banner: "" },
   about: { body: "" }, terms: { body: "" }, privacy: { body: "" },
   documents: { max_upload_mb: Number(process.env.MAX_UPLOAD_MB || 10), retention_years: 8 },
-  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01", gst_registered: "yes" },
+  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01", gst_registered: "no" },
   payment: { upi_id: "", bank_details: "", instructions: "" },
 };
 

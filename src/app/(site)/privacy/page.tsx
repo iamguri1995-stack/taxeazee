@@ -2,8 +2,7 @@ import { getSettings } from "@/lib/data";
 import { LegalPage } from "@/components/site/legal";
 export const revalidate = 300;
 export const metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
-const FALLBACK = `## Draft – to be reviewed by the firm
-This is a starter privacy notice aligned with the Digital Personal Data Protection Act, 2023. The firm must review and finalise it from Admin → Content before going live.
+const fallback = (b: { name: string; email: string; phone: string; address: string }) => `This notice explains how ${b.name} handles your personal data, in line with the Digital Personal Data Protection Act, 2023.
 
 ## What we collect
 - Identity and contact details (name, mobile, email) to create your account.
@@ -19,6 +18,11 @@ Documents are stored in private storage, accessible only to staff assigned to yo
 ## Your rights
 You may access, correct or request erasure of your personal data, withdraw consent and raise a grievance. Records we are legally required to retain are kept for the required period.
 
-## Grievance officer
-Contact details of the grievance officer will be published here by the firm.`;
-export default async function Page() { const s = await getSettings(); return <LegalPage title="Privacy Policy" href="/privacy" body={s.privacy.body} fallback={FALLBACK} />; }
+## Grievances and requests
+To access, correct or erase your data, withdraw consent or raise a grievance, use **My Profile → Your data & privacy** in your dashboard, or contact us:
+- Email: ${b.email || "—"}
+- Phone: ${b.phone || "—"}
+- Address: ${b.address}
+
+We respond to requests as required under the DPDP Act, 2023.`;
+export default async function Page() { const s = await getSettings(); return <LegalPage title="Privacy Policy" href="/privacy" body={s.privacy.body} fallback={fallback(s.business)} />; }

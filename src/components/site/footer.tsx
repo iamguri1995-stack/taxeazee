@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { getCategories, getSettings } from "@/lib/data";
 export async function SiteFooter() {
@@ -8,7 +9,7 @@ export async function SiteFooter() {
     <footer className="mt-24 bg-brand-950 text-slate-300">
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="font-display text-xl font-bold text-white">{b.name}</p>
+          <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-bold text-white"><LogoMark className="h-9 w-9" /><Wordmark name={b.name} dark /></Link>
           <p className="mt-3 text-sm leading-relaxed text-slate-400">{b.tagline}. Based in {b.city}, {b.state} – serving clients across India online.</p>
           {b.qualifications && <p className="mt-3 text-sm text-slate-400">{b.qualifications}</p>}
         </div>
@@ -25,10 +26,11 @@ export async function SiteFooter() {
         <div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Contact</p>
           <ul className="space-y-3 text-sm">
-            <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0 text-accent-400" aria-hidden />{b.address}</li>
-            {b.phone && <li className="flex gap-2"><Phone className="h-4 w-4 text-accent-400" aria-hidden /><a href={`tel:${b.phone}`} className="hover:text-white">{b.phone}</a></li>}
+            <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0 text-accent-400" aria-hidden /><span>{b.address}{b.maps_url && <> · <a href={b.maps_url} target="_blank" rel="noopener noreferrer" className="text-accent-300 hover:text-white">Directions</a></>}</span></li>
+            {b.phone && <li className="flex gap-2"><Phone className="h-4 w-4 text-accent-400" aria-hidden /><a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} className="hover:text-white">{b.phone}</a></li>}
             {b.email && <li className="flex gap-2"><Mail className="h-4 w-4 text-accent-400" aria-hidden /><a href={`mailto:${b.email}`} className="hover:text-white">{b.email}</a></li>}
             <li className="text-slate-400">{b.hours}</li>
+            {b.languages && <li className="text-slate-400">We speak {b.languages}</li>}
           </ul>
         </div>
       </div>

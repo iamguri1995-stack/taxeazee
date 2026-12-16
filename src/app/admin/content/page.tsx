@@ -27,6 +27,7 @@ export default async function Content() {
             <Field label="WhatsApp number (with country code, e.g. 9190XXXXXXXX)" name="whatsapp" defaultValue={b.whatsapp} /><Field label="Firm GSTIN (shown on invoices)" name="gstin" defaultValue={b.gstin} />
             <Field label="City" name="city" defaultValue={b.city} /><Field label="State" name="state" defaultValue={b.state} />
             <Field label="Full address" name="address" defaultValue={b.address} /><Field label="Business hours" name="hours" defaultValue={b.hours} />
+            <Field label="Google Maps link (optional)" name="maps_url" type="url" defaultValue={b.maps_url} /><Field label="Languages spoken with clients" name="languages" defaultValue={b.languages} />
             <Field label="Genuine qualifications / registrations (e.g. membership no.)" name="qualifications" textarea rows={2} defaultValue={b.qualifications} />
           </ActionForm>
         </Section>

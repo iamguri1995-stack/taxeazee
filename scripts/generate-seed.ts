@@ -18,15 +18,27 @@ SERVICES.forEach((s, i) => {
 });
 PACKAGES.forEach((p, i) => out.push(`insert into public.packages (slug,name,tier,description,price,billing_period,features,sort_order) values (${q(p.slug)},${q(p.name)},${q(p.tier)},${q(p.description)},${p.price},${q(p.period)},${j(p.features)},${i}) on conflict (slug) do nothing;`));
 BUNDLED_RULE_SETS.forEach((r) => out.push(`insert into public.tax_rule_sets (fy,rules,verified) values (${q(r.fy)},${j(r)},${r.verified}) on conflict (fy) do nothing;`));
+const ABOUT = `## About TaxEazee
+TaxEazee is a tax and business compliance practice based in Jammu, Jammu & Kashmir. We help salaried people, professionals, shopkeepers, startups and companies across India with income tax, GST, TDS, EPF/ESIC and company / LLP compliance – fully online, from booking to filing.
+
+## How we work
+- **Clear prices upfront.** Every service shows its fee before you book. Government fees are shown separately.
+- **Everything in one place.** Book, pay, upload documents and track progress from your dashboard.
+- **You approve before we file.** We share a draft or summary of your return and file only after your approval.
+- **Your data stays private.** Documents are kept in a private, secure vault, visible only to you and the team working on your file. We never ask for your government portal passwords or OTPs.
+- **We speak your language.** English, Hindi, Dogri, Urdu and Punjabi.
+
+## Visit or contact us
+Our office is in Jammu (180001). Call or WhatsApp **+91 84928 91894**, or email **taxeazeeindia@gmail.com**. Clients anywhere in India can work with us completely online.`;
 const settings = {
-  business: { name: "[Business Name]", tagline: "Tax, GST & Business Compliance – Across India", city: "Jammu", state: "Jammu & Kashmir", address: "[Office address], Jammu, J&K", phone: "", email: "", whatsapp: "", gstin: "", hours: "Mon–Sat, 10:00 AM – 6:30 PM", qualifications: "" },
+  business: { name: "TaxEazee", tagline: "Tax, GST & Business Compliance – Across India", city: "Jammu", state: "Jammu & Kashmir", address: "Jammu, Jammu & Kashmir 180001", phone: "+91 84928 91894", email: "taxeazeeindia@gmail.com", whatsapp: "918492891894", gstin: "", hours: "Mon–Sat, 10:00 AM – 6:30 PM", qualifications: "", maps_url: "https://maps.app.goo.gl/xkRhcBaqykVXCmeL9", languages: "English, Hindi, Dogri, Urdu, Punjabi" },
   homepage: { headline: "Your Taxes. Your Business. Your Compliance. Simplified.", subheadline: "Affordable, reliable and hassle-free tax filing, GST, TDS, payroll and company compliance – handled by professionals, for clients across India.", banner: "" },
   // Empty bodies: the public pages then show the built-in default Terms / Privacy text, and About shows a neutral note.
-  about: { body: "" },
+  about: { body: ABOUT },
   terms: { body: "" },
   privacy: { body: "" },
   documents: { max_upload_mb: 10, retention_years: 8 },
-  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01", gst_registered: "yes" },
+  invoice: { prefix: "INV", sac: "998231", place_of_supply_state_code: "01", gst_registered: "no" },
   payment: { upi_id: "", bank_details: "", instructions: "" },
 };
 Object.entries(settings).forEach(([k, v]) => out.push(`insert into public.site_settings (key,value) values (${q(k)},${j(v)}) on conflict (key) do nothing;`));

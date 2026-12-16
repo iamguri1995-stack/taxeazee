@@ -18,7 +18,7 @@ export interface Service {
 export interface Package { id: string; slug: string; name: string; tier: string | null; description: string | null; price: number; gst_rate: number; billing_period: string | null; features: string[]; is_active: boolean; sort_order: number }
 export interface BlogPost { id: string; slug: string; title: string; excerpt: string | null; content: string; category: string; featured_image: string | null; author: string | null; applicable_fy: string | null; seo_title: string | null; seo_description: string | null; status: string; published_at: string | null; updated_at: string }
 export interface Settings {
-  business: { name: string; tagline: string; city: string; state: string; address: string; phone: string; email: string; whatsapp: string; gstin: string; hours: string; qualifications: string };
+  business: { name: string; tagline: string; city: string; state: string; address: string; phone: string; email: string; whatsapp: string; gstin: string; hours: string; qualifications: string; maps_url?: string; languages?: string };
   homepage: { headline: string; subheadline: string; banner: string };
   about: { body: string }; terms: { body: string }; privacy: { body: string };
   documents: { max_upload_mb: number; retention_years: number };

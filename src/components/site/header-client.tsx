@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -22,8 +23,8 @@ export function HeaderClient({ name, categories, user }: { name: string; categor
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-lg">
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-900 font-display text-sm font-bold text-white shadow-sm">₹</span>
-          <span className="whitespace-nowrap font-display text-lg font-bold text-slate-900">{name}</span>
+          <LogoMark className="h-9 w-9 shrink-0 drop-shadow-sm" />
+          <Wordmark name={name} className="whitespace-nowrap font-display text-lg font-bold text-slate-900" />
         </Link>
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
           <div className="relative" onMouseLeave={() => setSvc(false)}>

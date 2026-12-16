@@ -1,9 +1,13 @@
 import { LegalPage } from "@/components/site/legal";
+import { getSettings } from "@/lib/data";
 export const metadata = { title: "Refund Policy", alternates: { canonical: "/refund-policy" } };
-const BODY = `## Draft – to be reviewed by the firm
-- If you cancel before we start work, the professional fee is refundable in full.
-- Once work has started, refunds are proportionate to the work not yet performed.
+const body = (email: string) => `## Cancellations and refunds
+- **Cancelled before we start work:** the professional fee is refunded after a **10% deduction**.
+- **Cancelled after work has started:** a partial refund for the work not yet done, after a **10% deduction**. The amount depends on the work already completed.
+- **After filing or submission:** no refund.
 - Government fees already paid to any authority cannot be refunded by us.
-- Approved refunds are processed to the original payment method through Razorpay; bank timelines apply.
-- To request a refund, raise a support ticket from your dashboard.`;
-export default function Page() { return <LegalPage title="Refund Policy" href="/refund-policy" body="" fallback={BODY} />; }
+
+## How refunds are paid
+- Approved refunds are processed within **7–10 working days**, to the original payment method (or by bank transfer / UPI if you paid us directly). Your bank may take a few extra days.
+- To request a refund, raise a support ticket from your dashboard${email ? ` or email ${email}` : ""}.`;
+export default async function Page() { const s = await getSettings(); return <LegalPage title="Refund Policy" href="/refund-policy" body="" fallback={body(s.business.email)} />; }

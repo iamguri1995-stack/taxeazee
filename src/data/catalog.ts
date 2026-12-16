@@ -23,7 +23,7 @@ export const CATEGORIES: CategorySeed[] = [
     slug: "income-tax", name: "Income Tax", icon: "FileText",
     description: "ITR filing, tax planning, notices and refunds for individuals, professionals and businesses.",
     who: ["Salaried employees and pensioners", "Freelancers and professionals", "Business owners and traders", "Investors with capital gains", "NRIs with Indian income"],
-    benefits: ["Return prepared and reviewed by a qualified professional", "Correct ITR form and regime selection", "All eligible deductions identified", "Draft shared for your approval before filing", "Acknowledgement (ITR-V) shared after filing"],
+    benefits: ["Return prepared and reviewed by our tax team before filing", "Correct ITR form and regime selection", "All eligible deductions identified", "Draft shared for your approval before filing", "Acknowledgement (ITR-V) shared after filing"],
     documents: ["PAN card", "Aadhaar (for e-verification linkage)", "Form 16 / salary slips (if salaried)", "Form 26AS / AIS / TIS", "Bank statements and interest certificates", "Investment and deduction proofs (old regime)", "Capital gains statements (if any)"],
     eligibility: ["Any individual, HUF or entity with Indian income liable to file a return", "Applicable ITR form depends on income sources and residential status – we confirm this before filing"],
     process: ["Book the service and pay the professional fee", "Upload documents securely in your dashboard", "Our expert prepares your computation and draft return", "You review and approve the draft", "We file the return and help you e-verify", "Acknowledgement uploaded to your dashboard"],
