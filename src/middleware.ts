@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 export async function middleware(req: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = SUPABASE_URL, key = SUPABASE_ANON_KEY;
   let res = NextResponse.next({ request: req });
   const protectedPath = /^\/(dashboard|admin|book)(\/|$)/.test(req.nextUrl.pathname);
   if (!url || !key) {
