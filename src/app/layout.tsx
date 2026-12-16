@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/utils";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["500", "600", "700", "800"] });
-const NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "[Business Name]";
+const NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "TaxEazee";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
