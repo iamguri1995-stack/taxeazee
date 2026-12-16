@@ -11,6 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const all: (NavItem & { perm?: string })[] = [
     { href: "/admin", label: "Dashboard", icon: "LayoutDashboard" },
     { href: "/admin/orders", label: "Orders & Applications", icon: "ClipboardList" },
+    { href: "/admin/filings", label: "Return filing desk", icon: "FileSpreadsheet", perm: "orders.manage" },
     { href: "/admin/enquiries", label: "Enquiries & Leads", icon: "Inbox", perm: "enquiries.manage" },
     { href: "/admin/customers", label: "Customers", icon: "Users", perm: "customers.view_all" },
     { href: "/admin/payments", label: "Payments", icon: "IndianRupee", perm: "payments.view" },

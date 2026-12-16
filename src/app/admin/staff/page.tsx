@@ -18,7 +18,7 @@ export default async function Staff() {
   return (
     <>
       <PageTitle title="Staff & roles" sub="Least-privilege access: staff see only orders assigned to them, their assigned customers or their assigned services unless their role grants wider access." />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-3">{(staff ?? []).map((s) => { const l = load(s.id); return (
           <details key={s.id} className="card p-4"><summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2"><span><span className="font-semibold">{s.full_name}</span> <span className="text-sm text-slate-500">· {s.email}</span><span className="block text-xs text-slate-500">{l.active} active · {l.done} completed</span></span><span className="flex gap-2"><StatusBadge status="x" label={ROLE_LABELS[s.role]} />{!s.is_active && <StatusBadge status="closed" label="Inactive" />}</span></summary>
             <ActionForm action={updateStaff.bind(null, s.id)} className="mt-4 space-y-3" submitClass="btn-primary btn-sm">

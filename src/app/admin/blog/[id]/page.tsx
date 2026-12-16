@@ -17,7 +17,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
   return (
     <>
       <PageTitle title={isNew ? "New article" : "Edit article"} actions={!isNew && <ActionButton className="btn-ghost btn-sm text-red-600" confirmText="Delete article?" action={deleteRow.bind(null, "blog_posts", id)}>Delete</ActionButton>} />
-      <ActionForm action={savePost.bind(null, isNew ? null : id)} className="grid gap-4 lg:grid-cols-[1fr_320px]" submit="Save article">
+      <ActionForm action={savePost.bind(null, isNew ? null : id)} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]" submit="Save article">
         <div className="card space-y-4 p-5"><Field label="Title" name="title" defaultValue={v.title} required /><Field label="Excerpt" name="excerpt" defaultValue={v.excerpt} /><Field label="Content (Markdown – ## headings create the table of contents; link internally with [text](/services/itr-1-filing))" name="content" textarea rows={24} defaultValue={v.content} /></div>
         <div className="card h-fit space-y-4 p-5">
           <div><label className="label" htmlFor="st">Status</label><select id="st" name="status" defaultValue={v.status ?? "draft"} className="input"><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option></select></div>

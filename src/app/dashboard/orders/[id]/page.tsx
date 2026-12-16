@@ -12,6 +12,9 @@ import { respondToQuote } from "@/lib/actions/booking";
 import { inr } from "@/lib/pricing";
 import { fmtDate, fmtDateTime, waLink } from "@/lib/utils";
 import { isRazorpayConfigured } from "@/lib/razorpay";
+import { FilingSummary } from "@/components/filing/summary";
+import { ActionForm, Field } from "@/components/app/action-form";
+import { respondToFiling } from "@/lib/actions/filing";
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
   const { id } = await params; const { new: isNew } = await searchParams;
@@ -35,11 +38,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const due = Math.max(0, Number(o.total) - Number(o.amount_paid));
   const canPay = due > 0 && o.status !== "cancelled" && (!o.is_quote || o.quote_status === "accepted");
   const pendingReqs = (reqs ?? []).filter((r) => r.status === "pending");
+  const { data: filingRows } = await sb.from("return_filings").select("id, return_type, period, status, summary, ack_number, filed_on").eq("order_id", o.id).order("created_at", { ascending: false });
+  const filings = filingRows ?? [];
   return (
     <>
       {isNew && <div className="mb-5 flex gap-3 rounded-xl border border-accent-200 bg-accent-50 p-4 text-accent-900"><CheckCircle2 className="h-5 w-5 shrink-0" />Order {o.order_number} created. {o.is_quote ? "We’ll share a quotation shortly." : "Complete the payment and upload your documents to get started."}</div>}
       <PageTitle title={o.title} sub={`Order ${o.order_number} · booked ${fmtDate(o.created_at)}`} actions={<StatusBadge status={o.status} label={label} />} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           {o.is_quote && o.quote_status === "sent" && (
             <section className="card border-brand-200 p-5">
@@ -68,6 +73,22 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               )}
             </section>
           )}
+          {filings.map((fl) => (
+            <section key={fl.id} className={`card p-5 ${fl.status === "sent_for_approval" ? "border-amber-300 ring-1 ring-amber-200" : ""}`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">{fl.status === "filed" ? "Filed return" : "Draft return for your approval"} · {({ GSTR1: "GSTR-1", GSTR3B: "GSTR-3B", ITR: "Income tax return", TDS: "TDS return", OTHER: "Return" } as Record<string, string>)[fl.return_type]}{fl.period ? ` (${fl.period})` : ""}</h2>
+                <StatusBadge status={fl.status} label={({ sent_for_approval: "Awaiting your approval", approved: "Approved", changes_requested: "Changes requested", filed: "Filed" } as Record<string, string>)[fl.status]} />
+              </div>
+              <FilingSummary summary={fl.summary as never} />
+              {fl.status === "filed" && fl.ack_number && <p className="mt-3 text-sm">Acknowledgement / ARN: <strong className="font-mono">{fl.ack_number}</strong> · filed on {fmtDate(fl.filed_on)}</p>}
+              {fl.status === "sent_for_approval" && (
+                <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
+                  <ActionForm action={respondToFiling.bind(null, fl.id, true)} submit="Approve – please file" className="space-y-3"><p className="text-sm text-slate-600">Check your details and the figures above. Approve if everything is correct.</p></ActionForm>
+                  <ActionForm action={respondToFiling.bind(null, fl.id, false)} submit="Request changes" submitClass="btn-outline" className="space-y-3"><Field label="What should we change?" name="note" textarea rows={2} /></ActionForm>
+                </div>
+              )}
+            </section>
+          ))}
           {pendingReqs.length > 0 && (
             <section className="card border-amber-200 p-5"><h2 className="font-semibold text-amber-900">Documents requested by our team</h2>
               <ul className="mt-3 space-y-4">{pendingReqs.map((r) => <li key={r.id}><p className="font-medium text-slate-900">{r.name}</p>{r.note && <p className="mb-2 text-sm text-slate-600">{r.note}</p>}<Uploader orderId={o.id} requestId={r.id} label={`Upload ${r.name}`} maxMb={settings.documents.max_upload_mb} /></li>)}</ul>

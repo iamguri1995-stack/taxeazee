@@ -11,7 +11,7 @@ export default async function About() {
   return (
     <>
       <PageHero title={`About ${s.business.name}`} sub={`${s.business.tagline}. Based in ${s.business.city}, ${s.business.state}.`}><Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "About", href: "/about" }]} /></PageHero>
-      <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_340px]">
+      <div className="container-x grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
         <article className="prose-lite max-w-3xl text-slate-700">
           {body ? <div dangerouslySetInnerHTML={{ __html: body }} /> : <p className="rounded-xl border border-dashed border-slate-300 p-6 text-slate-500">The firm’s story, qualifications and registrations will appear here once added from Admin → Content. Only genuine, verifiable details should be published.</p>}
           <h2>Our process</h2>

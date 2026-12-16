@@ -25,7 +25,7 @@ export default async function TaxRules() {
         </details>
       </div>
       <h2 className="mb-3 mt-10 text-xl font-bold">GST calculator rates</h2>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="card p-5"><ul className="flex flex-wrap gap-2">{rates?.map((r) => <li key={r.rate}><StatusBadge status={r.is_active ? "approved" : "closed"} label={`${Number(r.rate)}%${r.is_active ? "" : " (hidden)"}`} /></li>)}</ul></div>
         <section className="card p-5"><ActionForm action={saveGstRate} submit="Save rate"><Field label="Rate (%)" name="rate" type="number" step="0.01" required /><Field label="Sort order" name="sort_order" type="number" defaultValue={99} /><Check label="Active" name="is_active" defaultChecked /></ActionForm><p className="mt-2 text-xs text-slate-500">Saving an existing rate updates it (e.g. untick Active to hide).</p></section>
       </div>

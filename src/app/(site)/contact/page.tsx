@@ -12,7 +12,7 @@ export default async function Contact() {
   return (
     <>
       <PageHero title="Get a free consultation" sub="Tell us what you need and a real person will get back to you."><Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Contact", href: "/contact" }]} /></PageHero>
-      <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_360px]">
+      <div className="container-x grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="card p-6 sm:p-8"><EnquiryForm services={services.map((x) => ({ slug: x.slug, name: x.name }))} source="consultation" /></div>
         <aside className="space-y-4">
           <div className="card space-y-4 p-6 text-sm">

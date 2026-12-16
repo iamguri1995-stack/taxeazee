@@ -20,7 +20,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
     <div className="container-x py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Knowledge Centre", href: "/blog" }, { name: p.title, href: `/blog/${p.slug}` }]} />
-      <div className="grid gap-10 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
         <article className="max-w-3xl">
           <p className="eyebrow">{p.category}</p>
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{p.title}</h1>

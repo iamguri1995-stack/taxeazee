@@ -52,7 +52,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           {s.turnaround && <p className="mt-4 flex items-center gap-2 text-sm text-slate-600"><Clock className="h-4 w-4 text-accent-600" aria-hidden />Expected turnaround: <strong className="font-semibold text-slate-800">{s.turnaround}</strong></p>}
         </div>
       </section>
-      <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_380px]">
+      <div className="container-x grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-10">
           {sections.map(([id, title, node]) => (
             <section key={id} id={id}><h2 className="mb-4 text-2xl font-bold">{title}</h2>{node}</section>

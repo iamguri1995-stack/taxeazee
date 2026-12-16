@@ -13,7 +13,7 @@ export default async function Profile() {
   return (
     <>
       <PageTitle title="My profile" sub="We only collect what is needed for the services you book." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="card p-6"><ProfileForm p={{ ...p, pan_masked: maskPan(p.pan), pan: undefined }} /></section>
         <div className="space-y-6">
           <section className="card p-6"><h2 className="mb-4 font-semibold">Change password</h2><ResetForm /></section>

@@ -18,7 +18,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
       <PageTitle title="Enquiries & leads" sub="Website, consultation, calculator and manually-added leads." />
       {sp.error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{sp.error}</p>}
       <nav className="mb-4 flex flex-wrap gap-2">{["", ...statuses].map((s) => <a key={s} href={s ? `?status=${s}` : "?"} className={`badge border px-3 py-1.5 text-sm ${sp.status === s || (!sp.status && !s) ? "border-brand-600 bg-brand-700 text-white" : "border-slate-200 bg-white"}`}>{s ? s.replace("_", " ") : "All"}</a>)}</nav>
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-3">
           {data?.length ? data.map((e) => (
             <details key={e.id} className="card group p-4">

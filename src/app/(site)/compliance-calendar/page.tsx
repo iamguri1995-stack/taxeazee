@@ -10,7 +10,7 @@ export default async function Page() {
   return (
     <>
       <PageHero title="Compliance calendar" sub="Upcoming statutory due dates. Due dates can be extended by notification – always confirm with the latest official announcement."><Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Compliance Calendar", href: "/compliance-calendar" }]} /></PageHero>
-      <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_360px]">
+      <div className="container-x grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section>
           <h2 className="mb-4 text-xl font-bold">Upcoming due dates</h2>
           {dates.length ? (

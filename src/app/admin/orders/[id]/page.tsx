@@ -17,6 +17,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   const sb = await createSupabaseServer();
   const { data: o } = await sb.from("orders").select("*, services(name, slug, documents_required), customer:customer_id(id, full_name, email, phone, pan, gstin, entity_type, business_name)").eq("id", id).maybeSingle();
   if (!o) notFound();
+  const { data: filings } = await sb.from("return_filings").select("id, return_type, period, status").eq("order_id", id).order("created_at", { ascending: false });
   const [{ data: stages }, { data: staff }, { data: history }, { data: docs }, { data: reqs }, { data: notes }, { data: pays }, { data: items }] = await Promise.all([
     sb.from("workflow_stages").select("*").order("sort_order"),
     sb.from("profiles").select("id, full_name, role").neq("role", "customer").eq("is_active", true).order("full_name"),
@@ -33,7 +34,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   return (
     <>
       <PageTitle title={o.title} sub={`${o.order_number} · created ${fmtDateTime(o.created_at)}`} actions={<div className="flex gap-2"><StatusBadge status={o.status} label={stages?.find((s) => s.code === o.status)?.label} /><StatusBadge status={o.payment_status} /></div>} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           {can(u, "orders.manage") && (
             <section className="card p-5"><h2 className="mb-4 font-semibold">Update application</h2>
@@ -96,6 +97,10 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             ))}</ul>}
             {can(u, "payments.manage") && due > 0 && <details className="mt-4 border-t pt-3"><summary className="cursor-pointer font-medium text-brand-700">Record offline payment</summary>
               <ActionForm action={recordOfflinePayment.bind(null, id)} className="mt-3 space-y-2" submit="Record payment"><input name="amount" type="number" step="0.01" min="1" defaultValue={due} required className="input" aria-label="Amount" /><select name="method" className="input" aria-label="Method"><option>bank transfer</option><option>UPI (direct)</option><option>cash</option><option>cheque</option></select><input name="reference" required placeholder="UTR / cheque no. / receipt ref" className="input" aria-label="Reference" /></ActionForm></details>}
+          </section>
+          <section className="card p-5"><h2 className="mb-2 font-semibold">Return filing</h2>
+            {(filings ?? []).length ? <ul className="mb-3 space-y-1 text-sm">{filings!.map((fl) => <li key={fl.id}><Link className="text-brand-700" href={`/admin/filings/${fl.id}`}>{fl.return_type}{fl.period ? ` · ${fl.period}` : ""}</Link> <StatusBadge status={fl.status} /></li>)}</ul> : <p className="mb-3 text-sm text-slate-500">Upload the GSTR-1 Excel or return JSON to check it and send it to the client for approval.</p>}
+            <Link href={`/admin/filings?order=${id}`} className="btn-outline btn-sm w-full">Upload return file</Link>
           </section>
           <section className="card p-5"><h2 className="mb-4 font-semibold">Workflow</h2><OrderTimeline stages={stages ?? []} current={o.status} history={history ?? []} />
             <details className="mt-4 text-xs"><summary className="cursor-pointer text-brand-700">Full activity history</summary><ul className="mt-2 space-y-1">{(history ?? []).map((h, i) => <li key={i}>{fmtDateTime(h.created_at)} – {h.from_status ?? "created"} → {h.to_status} {(h.profiles as unknown as { full_name: string } | null)?.full_name && `by ${(h.profiles as unknown as { full_name: string }).full_name}`}</li>)}</ul></details>

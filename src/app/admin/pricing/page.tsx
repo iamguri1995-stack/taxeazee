@@ -23,7 +23,7 @@ export default async function Pricing() {
         <details className="card p-4"><summary className="cursor-pointer font-semibold text-brand-700">+ New package</summary><PackageForm /></details>
       </div>
       <h2 className="mb-3 text-xl font-bold">Coupon codes</h2>
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="card overflow-x-auto"><table className="table min-w-[640px]"><thead><tr><th>Code</th><th>Discount</th><th>Validity</th><th>Usage</th><th>Status</th><th /></tr></thead>
           <tbody>{!(coupons ?? []).length && <tr><td colSpan={6} className="py-8 text-center text-sm text-slate-500">No coupons yet. Create one with the form on the right, e.g. WELCOME10.</td></tr>}{(coupons ?? []).map((c) => <tr key={c.id}><td className="font-mono font-semibold">{c.code}<p className="font-sans text-xs text-slate-500">{c.description}</p></td><td>{c.discount_type === "percent" ? `${c.value}%` : inr(Number(c.value))}{c.max_discount && <p className="text-xs text-slate-500">max {inr(Number(c.max_discount))}</p>}</td><td className="text-xs">{fmtDate(c.valid_from)} – {fmtDate(c.valid_to)}</td><td>{c.used_count}{c.usage_limit ? ` / ${c.usage_limit}` : ""}</td><td><StatusBadge status={c.is_active ? "approved" : "closed"} label={c.is_active ? "Active" : "Inactive"} /></td><td><ActionButton className="btn-ghost btn-sm text-red-600" confirmText="Delete coupon?" action={deleteRow.bind(null, "coupons", c.id)}>Delete</ActionButton></td></tr>)}</tbody></table></div>
         <section className="card h-fit p-5"><h3 className="mb-4 font-semibold">Create coupon</h3>

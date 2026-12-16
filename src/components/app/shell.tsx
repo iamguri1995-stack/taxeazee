@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LogOut, Menu, X, LayoutDashboard, ClipboardList, FolderLock, Receipt, LifeBuoy, Bell, UserRound, PlusCircle, Inbox, Users, IndianRupee, Layers, Tags, PanelsTopLeft, Newspaper, Calculator, BarChart3, ShieldCheck, ScrollText, type LucideIcon } from "lucide-react";
+import { LogOut, Menu, X, LayoutDashboard, ClipboardList, FolderLock, Receipt, LifeBuoy, Bell, UserRound, PlusCircle, Inbox, Users, IndianRupee, Layers, Tags, PanelsTopLeft, Newspaper, Calculator, BarChart3, ShieldCheck, ScrollText, FileSpreadsheet, type LucideIcon } from "lucide-react";
 
-const ICONS = { LayoutDashboard, ClipboardList, FolderLock, Receipt, LifeBuoy, Bell, UserRound, PlusCircle, Inbox, Users, IndianRupee, Layers, Tags, PanelsTopLeft, Newspaper, Calculator, BarChart3, ShieldCheck, ScrollText } satisfies Record<string, LucideIcon>;
+const ICONS = { LayoutDashboard, ClipboardList, FolderLock, Receipt, LifeBuoy, Bell, UserRound, PlusCircle, Inbox, Users, IndianRupee, Layers, Tags, PanelsTopLeft, Newspaper, Calculator, BarChart3, ShieldCheck, ScrollText, FileSpreadsheet } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };
 export function AppShell({ brand, area, nav, user, children }: { brand: string; area: string; nav: NavItem[]; user: { name: string; role: string }; children: React.ReactNode }) {
@@ -54,6 +54,7 @@ export function Stat({ label, value, hint, tone = "brand" }: { label: string; va
 const TONES: Record<string, string> = {
   completed: "bg-accent-100 text-accent-800", filed: "bg-accent-100 text-accent-800", paid: "bg-accent-100 text-accent-800", captured: "bg-accent-100 text-accent-800", approved: "bg-accent-100 text-accent-800", converted: "bg-accent-100 text-accent-800", published: "bg-accent-100 text-accent-800", fulfilled: "bg-accent-100 text-accent-800", answered: "bg-accent-100 text-accent-800", processed: "bg-accent-100 text-accent-800",
   payment_pending: "bg-amber-100 text-amber-800", unpaid: "bg-amber-100 text-amber-800", partial: "bg-amber-100 text-amber-800", documents_required: "bg-amber-100 text-amber-800", customer_approval: "bg-amber-100 text-amber-800", pending: "bg-amber-100 text-amber-800", quote_sent: "bg-amber-100 text-amber-800", follow_up: "bg-amber-100 text-amber-800", created: "bg-amber-100 text-amber-800", open: "bg-amber-100 text-amber-800", draft: "bg-slate-100 text-slate-700",
+  sent_for_approval: "bg-amber-100 text-amber-800", changes_requested: "bg-red-100 text-red-700",
   failed: "bg-red-100 text-red-700", cancelled: "bg-red-100 text-red-700", rejected: "bg-red-100 text-red-700", refunded: "bg-red-100 text-red-700", closed: "bg-slate-100 text-slate-700",
 };
 export function StatusBadge({ status, label }: { status: string; label?: string }) {

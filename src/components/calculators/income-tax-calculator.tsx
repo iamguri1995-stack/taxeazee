@@ -113,7 +113,7 @@ export function IncomeTaxCalculator({ ruleSets, business }: { ruleSets: TaxRuleS
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-5">
         {!rules.verified && <div className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><AlertTriangle className="h-5 w-5 shrink-0" aria-hidden /><span>The FY {rules.fy} rule set is provisional and pending professional verification. Results may change.</span></div>}
         <Fieldset title="Basic details">

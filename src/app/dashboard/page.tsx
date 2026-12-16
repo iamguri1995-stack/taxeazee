@@ -38,7 +38,7 @@ export default async function Overview() {
         </div>
       )}
       {o.length === 0 && <GetStarted />}
-      {o.length > 0 && <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      {o.length > 0 && <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 p-5"><h2 className="font-semibold">Active services</h2><Link href="/dashboard/orders" className="text-sm text-brand-700">View all</Link></div>
           {active.length ? <ul className="divide-y divide-slate-100">{active.slice(0, 6).map((x) => (
@@ -60,7 +60,7 @@ async function GetStarted() {
   const popular = (await getServices()).filter((x) => x.is_popular).slice(0, 6);
   const steps = [["Choose a service", "Pick what you need and see the full price upfront."], ["Pay & upload documents", "Pay securely and upload documents to your private vault."], ["Track until done", "Get updates here, by email and WhatsApp, until it is filed."]];
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_1.3fr]">
       <section className="card p-6">
         <h2 className="text-lg font-semibold">How it works</h2>
         <ol className="mt-4 space-y-4">{steps.map(([t, d], i) => <li key={t} className="flex gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">{i + 1}</span><div><p className="font-medium text-slate-900">{t}</p><p className="text-sm text-slate-600">{d}</p></div></li>)}</ol>

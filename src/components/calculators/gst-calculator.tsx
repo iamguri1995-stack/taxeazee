@@ -24,7 +24,7 @@ export function GstCalculator({ rates, business }: { rates: number[]; business: 
   });
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
       <div className="card space-y-5 p-6">
         <div role="radiogroup" aria-label="Calculation mode" className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
           {([["exclusive", "Add GST"], ["inclusive", "Remove GST"]] as const).map(([k, l]) => (

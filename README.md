@@ -87,6 +87,28 @@ Executives only see orders assigned to them, customers assigned to them, or serv
 
 ---
 
+## 3a. Return filing desk (Admin → Return filing desk)
+
+A workspace for staff to prepare returns. It works like this:
+1. **Upload** a file, linked to the client's order:
+   - the GSTR-1 Excel (GSTN template v2.1, HSN split B2B/B2C, header row 4), or
+   - a GSTR-1 / GSTR-3B JSON, or
+   - an ITR JSON from the Income Tax utility (ITR-1 to ITR-7).
+2. **Analyse.** The file is checked:
+   - GSTIN format and check digit, invoice and note numbers, duplicates
+   - dates within the period, valid GST rates, place of supply
+   - B2CL limits, and HSN totals against invoices
+   Errors block the next step; warnings are for review.
+3. **Generate (GSTR-1 Excel).** A portal-ready JSON is produced. On the GST portal, upload it via GSTR-1 → Prepare Offline → Upload.
+4. **Client approval.** The summary is sent to the client's order page. The client approves or asks for changes, and staff are notified.
+5. **Record filing.** Enter the ARN / acknowledgement after filing on the official portal. The order is set to "Filed" and the client is notified.
+
+Notes:
+- Amendment sheets (B2BA, CDNRA…) are not converted; enter those on the portal.
+- The JSON layout follows the published offline-tool schema (`src/lib/filing/gstr1.ts`, `GSTR1_JSON_VERSION`). Compare the first few files with the portal / offline tool summary before relying on them.
+- Files are kept in a separate private bucket (`filings`). Only server code reads or writes it, after permission checks.
+- **No client portal passwords or OTPs are stored.** Direct API filing needs a licensed GSP (GST) or ERI (Income Tax) connection with the client's OTP consent. This can be added later as a connector.
+
 ## 4. Environment variables
 
 | Variable | Where to get it | Exposed to browser? |
