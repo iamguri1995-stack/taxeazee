@@ -210,6 +210,25 @@ export async function addClient(_: FormState, fd: FormData): Promise<FormState> 
   redirect(`/admin/customers/${data.user.id}?created=1`);
 }
 
+/** Save or remove the GST lookup (AppyFlow) API key. Stored server-only; never sent back to the browser. */
+export async function saveGstLookupKey(_: FormState, fd: FormData): Promise<FormState> {
+  const u = await requireStaff("settings.manage");
+  const admin = createSupabaseAdmin();
+  if (fd.get("remove") === "1") {
+    await admin.from("app_secrets").delete().eq("key", "gst_lookup_key");
+    await admin.from("audit_logs").insert({ actor_id: u.id, action: "remove_gst_lookup_key", entity: "app_secrets", entity_id: null, after: null });
+    revalidatePath("/admin/customers");
+    return { ok: "GST lookup key removed" };
+  }
+  const key = s(fd, "gst_lookup_key").replace(/\s+/g, "");
+  if (key.length < 8 || key.length > 300) return { error: "Paste the full key secret from your AppyFlow dashboard" };
+  const { error } = await admin.from("app_secrets").upsert({ key: "gst_lookup_key", value: key, updated_by: u.id, updated_at: new Date().toISOString() });
+  if (error) return { error: "Could not save the key. Please try again." };
+  await admin.from("audit_logs").insert({ actor_id: u.id, action: "set_gst_lookup_key", entity: "app_secrets", entity_id: null, after: { set: true } });
+  revalidatePath("/admin/customers");
+  return { ok: "Key saved. Now type a GSTIN in Add client, click Check, then “Fetch name & address from GST”." };
+}
+
 // ---------------------------------------------------------------- Enquiries
 export async function updateEnquiry(id: string, _: FormState, fd: FormData): Promise<FormState> {
   await requireStaff("enquiries.manage");

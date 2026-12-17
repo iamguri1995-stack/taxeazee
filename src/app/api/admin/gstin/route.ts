@@ -13,9 +13,10 @@ export async function GET(req: NextRequest) {
   if (!user?.is_staff || !user.permissions.includes("customers.manage")) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   if (!rateLimit(`gstin:${user.id}:${clientIp(req.headers)}`, 60, 10 * 60_000)) return NextResponse.json({ error: "Too many checks, please wait a few minutes" }, { status: 429 });
   const facts = decodeGstin(req.nextUrl.searchParams.get("gstin") ?? "");
-  if (!facts.valid) return NextResponse.json({ facts, existing: null, online: null, onlineAvailable: isGstLookupConfigured() });
+  if (!facts.valid) return NextResponse.json({ facts, existing: null, online: null, onlineAvailable: await isGstLookupConfigured() });
   const sb = await createSupabaseServer();
   const { data: existing } = await sb.from("profiles").select("id, full_name, business_name").eq("gstin", facts.gstin).limit(1).maybeSingle();
-  const online = req.nextUrl.searchParams.get("online") === "1" && isGstLookupConfigured() ? await lookupGstin(facts.gstin) : null;
-  return NextResponse.json({ facts, existing, online, onlineAvailable: isGstLookupConfigured() });
+  const available = await isGstLookupConfigured();
+  const online = req.nextUrl.searchParams.get("online") === "1" && available ? await lookupGstin(facts.gstin) : null;
+  return NextResponse.json({ facts, existing, online, onlineAvailable: available });
 }
