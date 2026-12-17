@@ -1,4 +1,5 @@
 import "server-only";
+import { GST_RATES } from "@/lib/gst";
 import { cache } from "react";
 import { CATEGORIES, PACKAGES, SERVICES } from "@/data/catalog";
 import { serviceDetail } from "./catalog-content";
@@ -77,7 +78,7 @@ export const getTaxRuleSets = cache(async (): Promise<TaxRuleSet[]> => {
 });
 
 export const getGstRates = cache(async (): Promise<number[]> => {
-  if (!isSupabaseConfigured()) return [0, 0.1, 0.25, 3, 5, 12, 18, 28];
+  if (!isSupabaseConfigured()) return [...GST_RATES];
   const { data } = await createSupabasePublic().from("gst_rates").select("rate").eq("is_active", true).order("sort_order");
   return (data ?? []).map((r) => Number(r.rate));
 });

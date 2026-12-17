@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { compareRegimes, emptyTaxInput } from "@/lib/tax/engine";
 import type { TaxRuleSet } from "@/lib/tax/types";
-import { calculateGst } from "@/lib/gst";
+import { calculateGst, GST_RATES, gstRateLabel } from "@/lib/gst";
 import { inr } from "@/lib/pricing";
 
 export function QuickTax({ rules }: { rules: TaxRuleSet }) {
@@ -42,7 +42,7 @@ export function QuickGst() {
       <h3 className="mt-2 text-xl font-bold">Add GST to any amount</h3>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div><label className="label" htmlFor="qg-a">Taxable amount (₹)</label><input id="qg-a" type="number" min={0} className="input" value={amt || ""} onChange={(e) => setAmt(Number(e.target.value))} /></div>
-        <div><label className="label" htmlFor="qg-r">GST rate</label><select id="qg-r" className="input" value={rate} onChange={(e) => setRate(Number(e.target.value))}>{[0, 0.25, 3, 5, 12, 18, 28].map((x) => <option key={x} value={x}>{x}%</option>)}</select></div>
+        <div><label className="label" htmlFor="qg-r">GST rate</label><select id="qg-r" className="input" value={rate} onChange={(e) => setRate(Number(e.target.value))}>{GST_RATES.map((x) => <option key={x} value={x}>{gstRateLabel(x)}</option>)}</select></div>
       </div>
       <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
         <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">CGST</dt><dd className="font-bold">{inr(r.cgst, 2)}</dd></div>

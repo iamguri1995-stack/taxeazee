@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Download, Info } from "lucide-react";
-import { calculateGst, STATES } from "@/lib/gst";
+import { calculateGst, gstRateLabel, STATES } from "@/lib/gst";
 import { inr } from "@/lib/pricing";
 import { makePdf, rs } from "./pdf";
 
@@ -36,7 +36,8 @@ export function GstCalculator({ rates, business }: { rates: number[]; business: 
         </div>
         <div>
           <p className="label">GST rate</p>
-          <div className="flex flex-wrap gap-2">{rates.map((x) => <button key={x} onClick={() => setRate(x)} aria-pressed={rate === x} className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${rate === x ? "border-brand-600 bg-brand-700 text-white" : "border-slate-300 bg-white hover:border-brand-400"}`}>{x}%</button>)}</div>
+          <div className="flex flex-wrap gap-2">{rates.map((x) => <button key={x} onClick={() => setRate(x)} aria-pressed={rate === x} className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${rate === x ? "border-brand-600 bg-brand-700 text-white" : "border-slate-300 bg-white hover:border-brand-400"}`}>{gstRateLabel(x)}</button>)}</div>
+          <p className="mt-2 text-xs text-slate-500">From 22 Sep 2025 the main GST slabs are 5% and 18%, plus 40% for specified luxury and sin goods. 12% and 28% (old) are for invoices before that date and for tobacco items still taxed at the old rate plus cess.</p>
         </div>
         <div><label className="label" htmlFor="g-type">Transaction type</label>
           <select id="g-type" className="input" value={from && to ? r.supplyType : supplyType} onChange={(e) => setSupplyType(e.target.value as "intra" | "inter")} disabled={Boolean(from && to)}>

@@ -27,6 +27,8 @@ export const STARTER_POSTS: StarterPost[] = [
 
 Health and education cess of 4% is added to the tax. Surcharge applies above ₹50 lakh.
 
+**Tax Year 2026-27:** Union Budget 2026-27 kept the same slabs, rebate and standard deduction. From 1 April 2026 the Income-tax Act, 2025 applies, so the section numbers change: the new regime is section 202 (was 115BAC), the rebate is section 156 (was 87A), and the 80C deduction is section 123.
+
 ## The ₹12 lakh rebate (Section 87A)
 
 Under the new regime, a resident individual with total income up to **₹12,00,000** gets a rebate of up to ₹60,000, so the tax payable is nil. Marginal relief applies just above ₹12 lakh. Salaried employees also get a standard deduction of ₹75,000, so salary up to ₹12.75 lakh can be tax-free.
@@ -69,7 +71,7 @@ Put your actual figures into our [Income Tax Calculator](/calculators/income-tax
 
 ## If you are salaried
 
-- Form 16 from your employer (Part A and Part B)
+- Form 16 from your employer (Part A and Part B). From Tax Year 2026-27 this certificate is called Form 130.
 - Salary slips, if Form 16 is not available
 - Rent receipts and landlord PAN (if rent exceeds ₹1 lakh a year), for HRA under the old regime
 
@@ -96,6 +98,65 @@ Put your actual figures into our [Income Tax Calculator](/calculators/income-tax
 We never ask for your income tax portal password or OTP. Where e-verification is needed, you complete it yourself with Aadhaar OTP or net banking, and we guide you step by step.
 
 Ready to file? [Book ITR filing](/services) and upload documents securely in your dashboard.`,
+  },
+  {
+    slug: "tax-gst-mca-changes-2025-2026",
+    title: "What Changed in Income Tax, GST and Company Law (2025–26)",
+    excerpt: "GST 2.0 rates, the new Income-tax Act and Tax Year, new TDS form numbers, ITR due dates, DIR-3 KYC every three years and the new small company limits.",
+    category: "Tax Updates",
+    applicable_fy: "2026-27",
+    content: `Many rules changed between September 2025 and 2026. Here is a short summary of what matters for most of our clients.
+
+## GST 2.0 – new rate structure (from 22 September 2025)
+
+- The 56th GST Council meeting replaced the four main slabs with **two main rates: 5% and 18%**.
+- A **40%** rate applies to specified luxury and sin goods.
+- Most goods that were at 12% moved to 5%, and most at 28% moved to 18%. Special rates such as 0%, 0.25% and 3% continue.
+- Compensation cess was removed for most goods. Tobacco products stay at the old rate plus cess until the cess loans are repaid.
+- Invoices dated before 22 September 2025 keep the rate that applied on that date.
+
+## GST return changes
+
+- **GSTR-3B liability is locked.** From the July 2025 tax period, the tax liability auto-filled from GSTR-1, IFF or GSTR-1A cannot be edited in GSTR-3B. Correct mistakes through GSTR-1A before filing GSTR-3B.
+- **Three-year limit.** A GST return cannot be filed after three years from its due date.
+
+## Income tax – new Act and "Tax Year"
+
+- The **Income-tax Act, 2025** applies from 1 April 2026. "Previous year" and "assessment year" are replaced by a single **tax year**, so income from April 2026 to March 2027 is **Tax Year 2026-27**.
+- Section numbers changed. For example: new regime 115BAC is now **section 202**, rebate 87A is **section 156**, and the 80C deduction is **section 123**.
+- **Union Budget 2026-27** made no change to slabs or rates. The ₹12 lakh rebate (new regime) and ₹75,000 standard deduction continue.
+- **ITR due dates announced in the Budget:** ITR-1 and ITR-2 by 31 July; ITR-3 and ITR-4 without audit by 31 August. A revised return can be filed up to 31 March, with a fee in the later part of the window.
+
+## TDS and TCS – new form numbers
+
+From Tax Year 2026-27, under the Income-tax Rules, 2026:
+
+| Old form | New form | Use |
+|---|---|---|
+| 24Q | 138 | TDS return – salary |
+| 26Q | 140 | TDS return – other payments to residents |
+| 27Q | 144 | TDS return – non-residents |
+| 27EQ | 143 | TCS return |
+| Form 16 | 130 | Salary TDS certificate |
+| Form 16A | 131 | Non-salary TDS certificate |
+
+Returns for periods up to March 2026, and their corrections, still use the old forms.
+
+## Company and LLP law (MCA)
+
+- **DIR-3 KYC every three years.** From 31 March 2026, directors and LLP designated partners file DIR-3 KYC once every three financial years, by 30 June. Changes in mobile, email or address must be updated within 30 days.
+- **New small company limits.** From December 2025 a private company is a "small company" if its paid-up capital is up to ₹10 crore and turnover up to ₹100 crore (earlier ₹4 crore and ₹40 crore). Small companies file the shorter MGT-7A and pay lower additional fees.
+
+## What you should do
+
+- Check your billing software uses the new GST rates for each HSN/SAC.
+- Reconcile sales before GSTR-1, because GSTR-3B can no longer be corrected.
+- Ask your payroll or TDS provider to use the new TDS forms from Tax Year 2026-27.
+- Check whether your company now qualifies as a small company.
+
+Need help? [See our services](/services) or contact us.
+
+*This is general information and not legal advice. Dates and rates are notified by the government and can change – always check the latest notification.*`,
   },
   {
     slug: "do-you-need-gst-registration",

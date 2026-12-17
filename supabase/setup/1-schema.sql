@@ -625,6 +625,7 @@ values ('documents','documents', false, 10485760, array['application/pdf','image
 on conflict (id) do update set public = false;
 -- No storage policies are created for anon/authenticated: only the server (service role) can read/write,
 -- after checking permissions, and it hands out 60-second signed URLs.
+
 -- Let a staff/user account be removed without breaking history: "who did it" columns become NULL.
 -- Customer ownership columns (orders, payments, invoices) intentionally keep RESTRICT – financial
 -- records must be retained; customer erasure is done by anonymisation (Admin → Customers).
@@ -642,6 +643,7 @@ begin
     execute format('alter table %s add constraint %I foreign key (%I) references public.profiles(id) on delete set null', r.tbl, r.conname, r.col);
   end loop;
 end $$;
+
 -- Return Filing Desk: staff upload GSTR-1 Excel (govt template) or return JSON (GSTR-1 / ITR / other),
 -- the system analyses it, generates portal-upload JSON where supported, the customer approves the
 -- summary, and staff record the ARN / acknowledgement after filing on the official portal.
@@ -692,3 +694,24 @@ create trigger audit_return_filings after insert or update or delete on public.r
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('filings', 'filings', false, 26214400, array['application/json', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
 on conflict (id) do update set public = false;
+
+-- Server-only secrets that admins can set from the admin panel (e.g. the GST lookup API key).
+-- Row-level security is on with NO policies: browsers (anon / logged-in users) can never read or write it.
+-- Only the server, using the service-role key, can access it.
+create table if not exists public.app_secrets (
+  key text primary key,
+  value text not null,
+  updated_by uuid references public.profiles(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_secrets enable row level security;
+revoke all on public.app_secrets from anon, authenticated;
+
+-- GST 2.0 (56th GST Council, effective 22 Sep 2025): main slabs 5% and 18%, plus 40%.
+-- 12% and 28% stay available, labelled "old", for earlier invoices and tobacco items.
+insert into public.gst_rates(rate,label,sort_order,is_active) values (40,'40%',7,true)
+  on conflict (rate) do update set label=excluded.label, sort_order=excluded.sort_order, is_active=true;
+update public.gst_rates set sort_order=5 where rate=18;
+update public.gst_rates set label='12% (old)', sort_order=8 where rate=12;
+update public.gst_rates set label='28% (old)', sort_order=9 where rate=28;
+

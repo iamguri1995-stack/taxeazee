@@ -1,6 +1,6 @@
 /** Generates supabase/seed.sql from src/data/catalog.ts and bundled tax rules. Run: npm run db:seed-sql */
 import { writeFileSync } from "fs";
-import { CATEGORIES, PACKAGES, SERVICES } from "../src/data/catalog";
+import { CATEGORIES, DATED_COMPLIANCE, PACKAGES, SERVICES } from "../src/data/catalog";
 import { BUNDLED_RULE_SETS } from "../src/lib/tax/rules";
 import { serviceDetail } from "../src/lib/catalog-content";
 import { STARTER_POSTS } from "../src/data/starter-posts";
@@ -43,6 +43,7 @@ const settings = {
 };
 Object.entries(settings).forEach(([k, v]) => out.push(`insert into public.site_settings (key,value) values (${q(k)},${j(v)}) on conflict (key) do nothing;`));
 STARTER_POSTS.forEach((p) => out.push(`insert into public.blog_posts (slug,title,excerpt,content,category,applicable_fy,status,published_at) values (${q(p.slug)},${q(p.title)},${q(p.excerpt)},${q(p.content)},${q(p.category)},${q(p.applicable_fy)},'published',now()) on conflict (slug) do nothing;`));
+DATED_COMPLIANCE.forEach((d) => out.push(`insert into public.compliance_dates (title,due_date,category,description) select ${q(d.title)},${q(d.due_date)},${q(d.category)},${q(d.description)} where not exists (select 1 from public.compliance_dates where title=${q(d.title)} and due_date=${q(d.due_date)});`));
 out.push("commit;");
 writeFileSync("supabase/seed.sql", out.join("\n") + "\n");
 console.log(`seed.sql written: ${CATEGORIES.length} categories, ${SERVICES.length} services, ${PACKAGES.length} packages, ${STARTER_POSTS.length} articles`);

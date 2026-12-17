@@ -1,4 +1,9 @@
-export const GST_RATES = [0, 0.1, 0.25, 3, 5, 12, 18, 28] as const;
+// Main slabs from 22 Sep 2025 (56th GST Council, "GST 2.0"): 5%, 18% and 40% for specified goods.
+// 12% and 28% are kept for invoices dated before 22 Sep 2025 and for tobacco products
+// that stay at the old rate plus compensation cess until the cess loans are repaid.
+export const GST_RATES = [0, 0.1, 0.25, 3, 5, 18, 40, 12, 28] as const;
+export const OLD_GST_SLABS: readonly number[] = [12, 28];
+export const gstRateLabel = (r: number) => `${r}%${OLD_GST_SLABS.includes(r) ? " (old)" : ""}`;
 
 export const STATES: { code: string; name: string; utgst?: boolean }[] = [
   { code: "01", name: "Jammu and Kashmir" }, { code: "02", name: "Himachal Pradesh" }, { code: "03", name: "Punjab" },

@@ -24,7 +24,7 @@ export const CATEGORIES: CategorySeed[] = [
     description: "ITR filing, tax planning, notices and refunds for individuals, professionals and businesses.",
     who: ["Salaried employees and pensioners", "Freelancers and professionals", "Business owners and traders", "Investors with capital gains", "NRIs with Indian income"],
     benefits: ["Return prepared and reviewed by our tax team before filing", "Correct ITR form and regime selection", "All eligible deductions identified", "Draft shared for your approval before filing", "Acknowledgement (ITR-V) shared after filing"],
-    documents: ["PAN card", "Aadhaar (for e-verification linkage)", "Form 16 / salary slips (if salaried)", "Form 26AS / AIS / TIS", "Bank statements and interest certificates", "Investment and deduction proofs (old regime)", "Capital gains statements (if any)"],
+    documents: ["PAN card", "Aadhaar (for e-verification linkage)", "Form 16 / Form 130 and salary slips (if salaried)", "Form 26AS / AIS / TIS", "Bank statements and interest certificates", "Investment and deduction proofs (old regime)", "Capital gains statements (if any)"],
     eligibility: ["Any individual, HUF or entity with Indian income liable to file a return", "Applicable ITR form depends on income sources and residential status – we confirm this before filing"],
     process: ["Book the service and pay the professional fee", "Upload documents securely in your dashboard", "Our expert prepares your computation and draft return", "You review and approve the draft", "We file the return and help you e-verify", "Acknowledgement uploaded to your dashboard"],
     inclusions: ["Tax computation", "Preparation and filing of return", "Regime comparison (where applicable)", "One round of query resolution"],
@@ -32,7 +32,8 @@ export const CATEGORIES: CategorySeed[] = [
     faqs: [
       { q: "Do you need my income tax portal password?", a: "No. We never ask for portal passwords or OTPs. Where e-verification is required, you complete it yourself or we guide you step by step." },
       { q: "Can you guarantee a refund?", a: "No. Refunds are determined and issued by the Income Tax Department. We ensure your return is accurately prepared so that any legitimate refund is claimed." },
-      { q: "What is the due date for filing?", a: "Due dates depend on the category of taxpayer and are notified by the government; extensions are sometimes announced. Check our Compliance Calendar or ask us." },
+      { q: "What is the due date for filing?", a: "Due dates depend on the category of taxpayer and are notified by the government; extensions are sometimes announced. As announced in Union Budget 2026-27: ITR-1 and ITR-2 by 31 July, ITR-3 and ITR-4 without audit by 31 August, and audit cases by 31 October. A revised return can be filed up to 31 March, with a fee if filed late in the window. Check our Compliance Calendar or ask us." },
+      { q: "Is 'assessment year' still used?", a: "Income earned from 1 April 2026 is under the Income-tax Act, 2025, which uses a single 'tax year' (for example Tax Year 2026-27) and new section numbers (e.g. 80C is now section 123). Returns for income up to 31 March 2026 still use FY 2025-26 / AY 2026-27 under the old Act." },
     ],
   },
   {
@@ -48,13 +49,15 @@ export const CATEGORIES: CategorySeed[] = [
     faqs: [
       { q: "Do I need GST registration?", a: "Registration depends on turnover thresholds, nature of supply (goods/services), inter-state supplies, e-commerce and other conditions. Book a consultation and we will assess your case." },
       { q: "Will you file NIL returns?", a: "Yes. NIL return filing is available at reduced fees – see the Pricing page." },
+      { q: "What are the GST rates now?", a: "From 22 September 2025 (56th GST Council) most goods and services fall under two main rates, 5% and 18%, with 40% for specified luxury and sin goods. The old 12% and 28% slabs were merged into these, while special rates such as 0%, 0.25% and 3% continue. Tobacco products stay at the old rate plus compensation cess until the cess loans are repaid. The correct rate always depends on the HSN/SAC and the notification – we check it for you." },
+      { q: "Can I edit the tax liability in GSTR-3B?", a: "No longer. From the July 2025 tax period, the liability auto-filled in GSTR-3B from GSTR-1/IFF/GSTR-1A cannot be edited in GSTR-3B; mistakes are corrected through GSTR-1A before GSTR-3B is filed. Returns also cannot be filed after three years from their due date. That is why we reconcile your sales before GSTR-1 is filed." },
     ],
   },
   {
     slug: "tds-tcs", name: "TDS & TCS", icon: "Landmark",
-    description: "Quarterly TDS/TCS returns, corrections, Form 16/16A, TRACES and notice support.",
+    description: "Quarterly TDS/TCS returns (Forms 138, 140, 143, 144), corrections, TDS certificates, TRACES and notice support.",
     who: ["Employers deducting TDS on salary", "Businesses paying contractors, rent or professionals", "Persons making payments to non-residents", "Sellers collecting TCS"],
-    benefits: ["Accurate quarterly returns", "Reduced default notices", "Timely Form 16 / 16A", "Challan and PAN validation before filing"],
+    benefits: ["Accurate quarterly returns", "Reduced default notices", "Timely TDS certificates (Form 130 / 131, earlier Form 16 / 16A)", "Challan and PAN validation before filing"],
     documents: ["TAN", "Challan details (BSR code, date, serial no.)", "Deductee details with PAN", "Payment and deduction details for the quarter"],
     eligibility: ["Persons holding a TAN and liable to deduct or collect tax at source"],
     process: ["Book the service", "Upload deduction and challan data", "We validate data and prepare the return (FVU)", "Return filed and token number shared", "Certificates generated where applicable"],
@@ -96,7 +99,11 @@ export const CATEGORIES: CategorySeed[] = [
     process: ["Book the service", "Share required documents", "We draft resolutions and forms", "Forms signed using DSC", "Filed with MCA and SRN shared"],
     inclusions: ["Form preparation and filing", "Drafting of standard resolutions"],
     exclusions: ["Government / additional fees", "Audit of financial statements (separate)", "Stamp duty"],
-    faqs: [{ q: "What happens if annual returns are filed late?", a: "MCA levies additional fees per day of delay and directors may face disqualification for continued default. File on time or speak with us to regularise." }],
+    faqs: [
+      { q: "What happens if annual returns are filed late?", a: "MCA levies additional fees per day of delay and directors may face disqualification for continued default. File on time or speak with us to regularise." },
+      { q: "Do directors still file DIR-3 KYC every year?", a: "No. From 31 March 2026, directors and LLP designated partners file DIR-3 KYC once every three financial years, by 30 June of the due year. A change in mobile number, email or residential address must still be updated within 30 days." },
+      { q: "Is my company a 'small company'?", a: "From December 2025, a private company is a small company if its paid-up capital is up to ₹10 crore and its turnover is up to ₹100 crore (earlier ₹4 crore and ₹40 crore). Small companies get lighter compliance, such as the abridged MGT-7A return and lower additional fees. Public, holding/subsidiary, Section 8 and some other companies cannot be small companies." },
+    ],
   },
   {
     slug: "business-services", name: "Other Business Services", icon: "Briefcase",
@@ -161,13 +168,13 @@ export const SERVICES: ServiceSeed[] = [
   ]),
   ...S("tds-tcs", [
     ["TDS Return Filing", "Quarterly TDS return for your TAN.", "starting", 1499, "Within 5 working days of complete data", { popular: true }],
-    ["Form 24Q", "Quarterly TDS return for salary payments.", "starting", 1499, `3–5 ${TAT}`],
-    ["Form 26Q", "Quarterly TDS return for payments other than salary to residents.", "starting", 1499, `3–5 ${TAT}`],
-    ["Form 27Q", "Quarterly TDS return for payments to non-residents.", "starting", 2499, `3–5 ${TAT}`],
-    ["Form 27EQ", "Quarterly TCS return.", "starting", 1499, `3–5 ${TAT}`],
+    ["Form 138 (earlier 24Q)", "Quarterly TDS return for salary payments. Form 138 applies from Tax Year 2026-27; earlier periods and their corrections use Form 24Q.", "starting", 1499, `3–5 ${TAT}`, { slug: "form-24q" }],
+    ["Form 140 (earlier 26Q)", "Quarterly TDS return for payments other than salary to residents. Form 140 applies from Tax Year 2026-27; earlier periods use Form 26Q.", "starting", 1499, `3–5 ${TAT}`, { slug: "form-26q" }],
+    ["Form 144 (earlier 27Q)", "Quarterly TDS return for payments to non-residents. Form 144 applies from Tax Year 2026-27; earlier periods use Form 27Q.", "starting", 2499, `3–5 ${TAT}`, { slug: "form-27q" }],
+    ["Form 143 (earlier 27EQ)", "Quarterly TCS return. Form 143 applies from Tax Year 2026-27; earlier periods use Form 27EQ.", "starting", 1499, `3–5 ${TAT}`, { slug: "form-27eq" }],
     ["TDS Correction Return", "Rectify errors in PAN, challan or amounts in filed returns.", "starting", 1499, `3–5 ${TAT}`],
-    ["Form 16 Generation Assistance", "Download and issue Form 16 Part A/B to employees.", "starting", 999, `2–3 ${TAT}`],
-    ["Form 16A Assistance", "Issue Form 16A for non-salary deductions.", "starting", 699, `2–3 ${TAT}`],
+    ["Form 130 / Form 16 Assistance", "Download and issue the salary TDS certificate to employees – Form 130 from Tax Year 2026-27, Form 16 for earlier years.", "starting", 999, `2–3 ${TAT}`, { slug: "form-16-generation-assistance" }],
+    ["Form 131 / Form 16A Assistance", "Issue the non-salary TDS certificate – Form 131 from Tax Year 2026-27, Form 16A for earlier years.", "starting", 699, `2–3 ${TAT}`, { slug: "form-16a-assistance" }],
     ["TRACES Assistance", "Registration, justification reports and defaults on TRACES.", "fixed", 999, `2–3 ${TAT}`],
     ["TDS Challan Assistance", "Challan 281 computation and payment guidance.", "fixed", 399, "1 working day"],
     ["TDS Reconciliation", "Reconcile books with 26AS/TRACES and resolve mismatches.", "starting", 1999, `3–5 ${TAT}`],
@@ -205,16 +212,16 @@ export const SERVICES: ServiceSeed[] = [
   ...S("mca-roc-compliance", [
     ["AOC-4 Filing", "Filing of financial statements with ROC.", "starting", 2499, `3–5 ${TAT}`, { govFeeNote: "MCA fees as per authorised capital" }],
     ["MGT-7 Filing", "Annual return for companies.", "starting", 2499, `3–5 ${TAT}`],
-    ["MGT-7A Filing", "Abridged annual return for OPCs and small companies.", "starting", 1999, `3–5 ${TAT}`],
-    ["DIR-3 KYC", "Annual KYC of directors.", "fixed", 499, "1–2 working days", { popular: true }],
+    ["MGT-7A Filing", "Abridged annual return for OPCs and small companies (paid-up capital up to ₹10 crore and turnover up to ₹100 crore, limits revised in December 2025).", "starting", 1999, `3–5 ${TAT}`],
+    ["DIR-3 KYC", "KYC of directors and LLP designated partners – now once every three financial years (by 30 June), and within 30 days of a change in mobile, email or address.", "fixed", 499, "1–2 working days", { popular: true }],
     ["ADT-1 Filing", "Intimation of auditor appointment.", "fixed", 1499, "2–3 working days"],
     ["INC-20A Filing", "Declaration of commencement of business.", "fixed", 1499, "2–3 working days"],
     ["PAS-3 Filing", "Return of allotment of shares.", "starting", 2999, `3–5 ${TAT}`],
     ["DIR-12 Filing", "Appointment or resignation of directors.", "fixed", 1499, "2–3 working days"],
     ["Registered Office Change", "Change of registered office within/outside city or state.", "starting", 2999, "5–15 working days"],
     ["Director Appointment and Resignation", "Board resolutions, consents and DIR-12 filing.", "fixed", 1999, "2–3 working days"],
-    ["Annual Company Compliance", "AOC-4, MGT-7/7A, DIR-3 KYC, ADT-1 and minutes for a private company.", "starting", 14999, "Through the year", { popular: true }],
-    ["Annual LLP Compliance", "Form 8, Form 11 and DIR-3 KYC for LLPs.", "starting", 6999, "Through the year"],
+    ["Annual Company Compliance", "AOC-4, MGT-7/7A, DIR-3 KYC (when due), ADT-1 and minutes for a private company.", "starting", 14999, "Through the year", { popular: true }],
+    ["Annual LLP Compliance", "Form 8, Form 11 and DIR-3 KYC (when due) for LLPs.", "starting", 6999, "Through the year"],
     ["LLP Form 8", "Statement of account and solvency.", "starting", 1999, `3–5 ${TAT}`],
     ["LLP Form 11", "Annual return of LLP.", "starting", 1499, `3–5 ${TAT}`],
     ["Company Closure Assistance", "Voluntary closure via STK-2 including pre-requisites.", "quote", 0, "Quoted after review"],
@@ -246,4 +253,17 @@ export const COMPLIANCE_DATES = [
   { title: "GSTR-1 (monthly filers)", day: 11, recurring: "monthly", category: "GST" },
   { title: "PF & ESIC contribution / ECR", day: 15, recurring: "monthly", category: "EPF/ESIC" },
   { title: "GSTR-3B (monthly filers)", day: 20, recurring: "monthly", category: "GST" },
+];
+
+/** Dated deadlines seeded into the Compliance Calendar. Staff can edit or delete them in Admin → Content.
+ *  Statutory dates as of December 2026; any later extension by notification takes priority. */
+export const DATED_COMPLIANCE: { title: string; due_date: string; category: string; description: string }[] = [
+  { title: "GSTR-9 / GSTR-9C for FY 2025-26", due_date: "2026-12-31", category: "GST", description: "Annual return and reconciliation statement, where applicable" },
+  { title: "Belated / revised ITR for FY 2025-26 (AY 2026-27)", due_date: "2026-12-31", category: "Income Tax", description: "Last date under the Income-tax Act, 1961, unless extended" },
+  { title: "TDS/TCS return for Oct–Dec 2026 (Forms 138, 140, 144, 143)", due_date: "2027-01-31", category: "TDS", description: "Third quarter of Tax Year 2026-27" },
+  { title: "Advance tax – final instalment, Tax Year 2026-27", due_date: "2027-03-15", category: "Income Tax", description: "100% of estimated tax (presumptive-income taxpayers pay in full by this date)" },
+  { title: "TDS/TCS return for Jan–Mar 2027 (Forms 138, 140, 144, 143)", due_date: "2027-05-31", category: "TDS", description: "Fourth quarter of Tax Year 2026-27" },
+  { title: "Salary TDS certificate (Form 130) to employees", due_date: "2027-06-15", category: "TDS", description: "For Tax Year 2026-27" },
+  { title: "ITR-1 / ITR-2 for Tax Year 2026-27", due_date: "2027-07-31", category: "Income Tax", description: "As announced in Union Budget 2026-27" },
+  { title: "ITR-3 / ITR-4 (no audit) for Tax Year 2026-27", due_date: "2027-08-31", category: "Income Tax", description: "As announced in Union Budget 2026-27" },
 ];
