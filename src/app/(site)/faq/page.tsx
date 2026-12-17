@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getFaqs } from "@/lib/data";
+import { CATEGORIES } from "@/data/catalog";
 import { Breadcrumbs, FaqList, PageHero } from "@/components/ui/misc";
 export const revalidate = 300;
 export const metadata: Metadata = { title: "Frequently Asked Questions", alternates: { canonical: "/faq" } };
@@ -9,6 +10,10 @@ const DEFAULTS = [
   { q: "Will I get a GST invoice?", a: "Yes. A tax invoice is generated automatically for every payment and can be downloaded from your dashboard.", category: "payments" },
   { q: "What is your refund policy?", a: "See our Refund Policy page. Government fees already paid to authorities cannot be refunded by us.", category: "payments" },
   { q: "How do I delete my data?", a: "You can request account deletion from your profile. Some records must be retained for the period required by law.", category: "privacy" },
+  // Latest rule changes, taken from the service FAQs so there is one source of truth.
+  ...CATEGORIES.flatMap((c) => c.faqs)
+    .filter((f) => ["What are the GST rates now?", "Can I edit the tax liability in GSTR-3B?", "Is 'assessment year' still used?", "What is the due date for filing?", "Do directors still file DIR-3 KYC every year?", "Is my company a 'small company'?"].includes(f.q))
+    .map((f) => ({ ...f, category: "latest rule changes" })),
 ];
 export default async function Faq() {
   const db = await getFaqs();
