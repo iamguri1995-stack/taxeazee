@@ -4,7 +4,8 @@ import { entityFromConstitution } from "@/lib/filing/gstin";
 /**
  * Optional online GSTIN lookup through a provider the firm subscribes to (GSP / verification API).
  * Not active until these server-only environment variables are set in Vercel:
- *   GST_LOOKUP_URL         e.g. https://api.provider.example/gstin/{gstin}   ({gstin} is replaced)
+ *   GST_LOOKUP_URL         e.g. https://api.provider.example/gstin/{gstin}   ({gstin} is replaced;
+ *                          put {key} in the URL instead if the provider takes the key as a query parameter)
  *   GST_LOOKUP_KEY         the provider's API key (secret)
  *   GST_LOOKUP_KEY_HEADER  header for the key, default "x-api-key" (use "Authorization" for Bearer keys)
  *   GST_LOOKUP_KEY_PREFIX  optional, e.g. "Bearer "
@@ -56,9 +57,11 @@ export function parseGstLookup(body: unknown): GstLookupResult | null {
 
 export async function lookupGstin(gstin: string): Promise<{ ok: true; data: GstLookupResult } | { ok: false; error: string }> {
   if (!isGstLookupConfigured()) return { ok: false, error: "Online GST lookup is not set up." };
-  const url = process.env.GST_LOOKUP_URL!.replace("{gstin}", encodeURIComponent(gstin));
+  const keyInUrl = process.env.GST_LOOKUP_URL!.includes("{key}");
+  const url = process.env.GST_LOOKUP_URL!.replace("{gstin}", encodeURIComponent(gstin)).replace("{key}", encodeURIComponent(process.env.GST_LOOKUP_KEY!));
   const method = (process.env.GST_LOOKUP_METHOD || "GET").toUpperCase() === "POST" ? "POST" : "GET";
-  const headers: Record<string, string> = { Accept: "application/json", [process.env.GST_LOOKUP_KEY_HEADER || "x-api-key"]: `${process.env.GST_LOOKUP_KEY_PREFIX ?? ""}${process.env.GST_LOOKUP_KEY}` };
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (!keyInUrl) headers[process.env.GST_LOOKUP_KEY_HEADER || "x-api-key"] = `${process.env.GST_LOOKUP_KEY_PREFIX ?? ""}${process.env.GST_LOOKUP_KEY}`;
   let body: string | undefined;
   if (method === "POST") { headers["Content-Type"] = "application/json"; body = (process.env.GST_LOOKUP_BODY || '{"gstin":"{gstin}"}').replace("{gstin}", gstin); }
   try {
@@ -66,6 +69,7 @@ export async function lookupGstin(gstin: string): Promise<{ ok: true; data: GstL
     const json: unknown = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: `The GST lookup service answered ${res.status}. Check the API key and credits.` };
     const data = parseGstLookup(json);
+    if (!data) console.warn("GST lookup: unrecognised reply shape", JSON.stringify(json).slice(0, 300).replace(/[0-9A-Z]{15}/g, "[GSTIN]"));
     return data && data.legalName ? { ok: true, data } : { ok: false, error: "No taxpayer found for this GSTIN, or the service's reply format is not recognised." };
   } catch { return { ok: false, error: "Could not reach the GST lookup service. Try again." }; }
 }
