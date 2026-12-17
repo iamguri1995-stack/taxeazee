@@ -37,7 +37,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
             <ActionForm action={saveCustomer.bind(null, id)}>
               <Field label="Full name" name="full_name" defaultValue={c.full_name} required /><Field label="Mobile" name="phone" defaultValue={c.phone} />
               <div><label className="label" htmlFor="ent">Entity type</label><select id="ent" name="entity_type" defaultValue={c.entity_type ?? ""} className="input"><option value="">—</option>{ENTITY_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-              <Field label="Business name" name="business_name" defaultValue={c.business_name} /><Field label="GSTIN" name="gstin" defaultValue={c.gstin} />
+              <Field label="Business name" name="business_name" defaultValue={c.business_name} /><Field label="GSTIN" name="gstin" defaultValue={c.gstin} /><Field label="PAN" name="pan" defaultValue={c.pan} />
               <Field label="Address" name="address" defaultValue={c.address} /><Field label="City" name="city" defaultValue={c.city} /><Field label="State" name="state" defaultValue={c.state} /><Field label="PIN" name="pincode" defaultValue={c.pincode} />
               <Check label="Account active" name="is_active" defaultChecked={c.is_active} />
             </ActionForm></section>}

@@ -178,3 +178,24 @@ describe("ITR JSON", () => {
     expect(f).toMatchObject({ Name: "Asha Sharma", PAN: "XXXXX1234K", "Total income": 1200000, "Refund due": 15000, "Tax regime": "New regime" });
   });
 });
+
+describe("GSTIN decoding and lookup parsing", () => {
+  it("reads state, PAN and holder type from the GSTIN itself", async () => {
+    const { decodeGstin, entityFromConstitution } = await import("@/lib/filing/gstin");
+    const d = decodeGstin("27AAPFU0939F1ZV");
+    expect(d).toMatchObject({ valid: true, state: "Maharashtra", pan: "AAPFU0939F", panHolder: "Firm / LLP", entityType: "partnership" });
+    expect(decodeGstin(g("01ABCPE1234F1Z")).entityType).toBe("proprietorship");
+    expect(decodeGstin("27AAPFU0939F1ZX").valid).toBe(false);
+    expect(entityFromConstitution("Limited Liability Partnership")).toBe("llp");
+    expect(entityFromConstitution("Private Limited Company")).toBe("private_limited");
+  });
+  it("parses GSTN-style and flat provider replies", async () => {
+    const { parseGstLookup } = await import("@/lib/gst/lookup");
+    const gstn = parseGstLookup({ data: { data: { gstin: "x", lgnm: "ABC TRADERS PVT LTD", tradeNam: "ABC Mart", sts: "Active", ctb: "Private Limited Company", rgdt: "01/07/2017",
+      pradr: { addr: { bno: "12", bnm: "City Plaza", st: "Residency Road", loc: "Jammu", dst: "Jammu", stcd: "Jammu and Kashmir", pncd: "180001" } } } } });
+    expect(gstn).toMatchObject({ legalName: "ABC TRADERS PVT LTD", tradeName: "ABC Mart", status: "Active", entityType: "private_limited", city: "Jammu", pincode: "180001", address: "12, City Plaza, Residency Road, Jammu" });
+    const flat = parseGstLookup({ result: { legal_name: "XYZ", trade_name: "XYZ Store", status: "Cancelled", principal_place_address: "Main Bazar, Kathua 184101" } });
+    expect(flat).toMatchObject({ legalName: "XYZ", status: "Cancelled", pincode: "184101" });
+    expect(parseGstLookup({ error: "not found" })).toBeNull();
+  });
+});

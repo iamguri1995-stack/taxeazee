@@ -11,6 +11,7 @@ import { taxRuleSetSchema } from "@/lib/tax/types";
 import { inr } from "@/lib/pricing";
 import { siteUrl, slugify } from "@/lib/utils";
 import { isGstRegistered } from "@/lib/data";
+import { validateGstin } from "@/lib/filing/gstin";
 import type { FormState } from "./auth";
 
 const s = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === "string" ? v.trim() : ""; };
@@ -153,9 +154,11 @@ export async function saveCustomer(id: string | null, _: FormState, fd: FormData
   const u = await requireStaff("customers.manage");
   const patch = {
     full_name: s(fd, "full_name"), phone: nullable(s(fd, "phone")), entity_type: nullable(s(fd, "entity_type")), business_name: nullable(s(fd, "business_name")),
-    gstin: nullable(s(fd, "gstin").toUpperCase()), address: nullable(s(fd, "address")), city: nullable(s(fd, "city")), state: nullable(s(fd, "state")), pincode: nullable(s(fd, "pincode")),
+    gstin: nullable(s(fd, "gstin").toUpperCase()), pan: nullable(s(fd, "pan").toUpperCase()), address: nullable(s(fd, "address")), city: nullable(s(fd, "city")), state: nullable(s(fd, "state")), pincode: nullable(s(fd, "pincode")),
     is_active: fd.get("is_active") === "on",
   };
+  if (patch.gstin) { const e = validateGstin(patch.gstin); if (e) return { error: `GSTIN: ${e}` }; }
+  if (patch.pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(patch.pan)) return { error: "PAN must look like ABCDE1234F" };
   if (id) {
     const sb = await createSupabaseServer();
     const { error } = await sb.from("profiles").update(patch).eq("id", id);
@@ -172,6 +175,39 @@ export async function saveCustomer(id: string | null, _: FormState, fd: FormData
   await admin.from("profiles").update(patch).eq("id", data.user.id);
   await admin.from("audit_logs").insert({ actor_id: u.id, action: "create_customer", entity: "profiles", entity_id: data.user.id, after: { email } });
   redirect(`/admin/customers/${data.user.id}`);
+}
+
+/** Staff add a client themselves (e.g. from a GSTIN). Email is optional; a login invite is sent only if asked. */
+export async function addClient(_: FormState, fd: FormData): Promise<FormState> {
+  const u = await requireStaff("customers.manage");
+  const full_name = s(fd, "full_name"), email = s(fd, "email").toLowerCase(), phone = s(fd, "phone").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const gstin = s(fd, "gstin").toUpperCase(), pan = s(fd, "pan").toUpperCase();
+  if (full_name.length < 2) return { error: "Enter the client's name (or the business name)" };
+  if (email && !z.string().email().safeParse(email).success) return { error: "Email address is not valid" };
+  if (phone && !/^[6-9]\d{9}$/.test(phone)) return { error: "Mobile number must be 10 digits" };
+  if (gstin) { const e = validateGstin(gstin); if (e) return { error: `GSTIN: ${e}` }; }
+  if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) return { error: "PAN must look like ABCDE1234F" };
+  if (!email && !phone && !gstin) return { error: "Enter at least one of GSTIN, mobile or email" };
+  const admin = createSupabaseAdmin();
+  if (gstin) { const { data: dup } = await admin.from("profiles").select("id, full_name").eq("gstin", gstin).limit(1).maybeSingle(); if (dup) return { error: `A client with GSTIN ${gstin} already exists (${dup.full_name || "unnamed"}). Open Customers and search for it.` }; }
+  if (email) { const { data: dup } = await admin.from("profiles").select("id").ilike("email", email).limit(1).maybeSingle(); if (dup) return { error: `A client with email ${email} already exists` }; }
+  const invite = fd.get("invite") === "on" && !!email;
+  const meta = { full_name, phone: phone || null, privacy_consent: false };
+  const placeholder = !email;
+  const { data, error } = invite
+    ? await admin.auth.admin.inviteUserByEmail(email, { data: meta, redirectTo: `${siteUrl()}/auth/callback?next=/reset-password` })
+    : await admin.auth.admin.createUser({ email: email || `client-${crypto.randomUUID().slice(0, 12)}@no-email.invalid`, email_confirm: true, user_metadata: meta });
+  if (error || !data.user) return { error: error?.message ?? "Could not create the client" };
+  const patch = {
+    full_name, phone: phone || null, email: placeholder ? null : email, gstin: gstin || null, pan: pan || null,
+    entity_type: nullable(s(fd, "entity_type")), business_name: nullable(s(fd, "business_name")),
+    address: nullable(s(fd, "address")), city: nullable(s(fd, "city")), state: nullable(s(fd, "state")), pincode: nullable(s(fd, "pincode")), is_active: true,
+  };
+  const { error: pe } = await admin.from("profiles").update(patch).eq("id", data.user.id);
+  if (pe) { await admin.auth.admin.deleteUser(data.user.id); return { error: `Could not save the client: ${pe.message}` }; }
+  await admin.from("audit_logs").insert({ actor_id: u.id, action: "create_customer", entity: "profiles", entity_id: data.user.id, after: { gstin: gstin || null, email: email || null, invited: invite, source: s(fd, "source") || "manual" } });
+  revalidatePath("/admin/customers");
+  redirect(`/admin/customers/${data.user.id}?created=1`);
 }
 
 // ---------------------------------------------------------------- Enquiries
