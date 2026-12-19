@@ -4,7 +4,7 @@ import type { Service } from "@/lib/types";
 import { PriceTag } from "@/components/ui/price";
 export function ServiceCard({ s }: { s: Service }) {
   return (
-    <Link href={`/services/${s.slug}`} className="card group flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift">
+    <Link data-reveal href={`/services/${s.slug}`} className="card group flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift">
       <div className="mb-2 flex items-start justify-between gap-2">
         <h3 className="text-base font-semibold text-slate-900 group-hover:text-brand-700">{s.name}</h3>
         {s.is_popular && <span className="badge shrink-0 bg-accent-50 text-accent-700">Popular</span>}

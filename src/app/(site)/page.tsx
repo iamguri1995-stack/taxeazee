@@ -8,6 +8,7 @@ import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { QuickGst, QuickTax } from "@/components/forms/quick-calcs";
 import { inr } from "@/lib/pricing";
 import { fmtDate, siteUrl, waLink } from "@/lib/utils";
+import { LedgerScene } from "@/components/site/ledger-scene";
 
 export const revalidate = 300;
 
@@ -51,13 +52,14 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }} />
       {/* HERO */}
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" aria-hidden />
-        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-accent-200/40 blur-3xl" aria-hidden />
+        <LedgerScene variant="hero" className="scene-fade-hero absolute inset-0 hidden lg:block" />
         <div className="container-x relative grid items-center gap-12 py-16 lg:grid-cols-[1.15fr_1fr] lg:py-24">
           <div>
             <p className="badge mb-5 border border-brand-200 bg-white text-brand-800 shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-accent-500" />Serving clients across India · Based in {b.city}, {b.state}</p>
             <h1 className="text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">{settings.homepage.headline.split(". ").map((part, i, arr) => (
-              <span key={i} className={i === arr.length - 1 ? "bg-gradient-to-r from-brand-700 to-accent-600 bg-clip-text text-transparent" : ""}>{part}{i < arr.length - 1 ? ". " : ""}</span>
+              i === arr.length - 1
+                ? <span key={i} className="relative inline-block text-brand-700">{part}<svg className="pen-mark absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden><path d="M2 8 C 60 3, 120 10, 180 6 S 270 4, 298 7" fill="none" stroke="#12b393" strokeWidth="3" strokeLinecap="round" /></svg></span>
+                : <span key={i}>{part}. </span>
             ))}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">{settings.homepage.subheadline}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -69,7 +71,7 @@ export default async function Home() {
               {["Upfront pricing in ₹", "Secure document vault", "Track every stage online"].map((t) => <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-accent-600" aria-hidden />{t}</li>)}
             </ul>
           </div>
-          <div className="card relative p-6 shadow-lift">
+          <div className="card relative bg-white/90 p-6 shadow-lift backdrop-blur-sm">
             <p className="text-sm font-semibold text-slate-900">Popular services</p>
             <ul className="mt-4 divide-y divide-slate-100">
               {popular.slice(0, 5).map((s) => (
@@ -91,8 +93,8 @@ export default async function Home() {
       <section className="container-x py-16">
         <SectionHeading eyebrow="What we do" title="Everything your taxes and business need" sub="From your first ITR to annual company compliance – one trusted partner." />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
-            <Link key={c.slug} href={`/services#${c.slug}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+          {categories.map((c, i) => (
+            <Link data-reveal data-reveal-delay={(i % 4) * 70} key={c.slug} href={`/services#${c.slug}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-700 group-hover:text-white"><CategoryIcon name={c.icon} className="h-5 w-5" /></span>
               <h3 className="mt-4 font-semibold">{c.name}</h3>
               <p className="mt-1 text-sm text-slate-600">{c.description}</p>
@@ -115,7 +117,7 @@ export default async function Home() {
         <SectionHeading eyebrow="Transparent pricing" title="Simple packages, honest prices" sub="Prices exclude GST on professional fees and any government fees, which are always shown separately." center />
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {packages.map((p, i) => (
-            <div key={p.id} className={`card flex flex-col p-6 ${i === 2 ? "border-brand-300 ring-2 ring-brand-600/20" : ""}`}>
+            <div data-reveal data-reveal-delay={i * 80} key={p.id} className={`card flex flex-col p-6 ${i === 2 ? "border-brand-300 ring-2 ring-brand-600/20" : ""}`}>
               <p className="font-semibold text-slate-900">{p.name}</p>
               <p className="mt-1 text-sm text-slate-500">{p.description}</p>
               <p className="mt-5"><span className="text-3xl font-bold text-slate-900">{inr(p.price)}</span> <span className="text-sm text-slate-500">{p.billing_period}</span></p>
@@ -140,7 +142,7 @@ export default async function Home() {
         <SectionHeading eyebrow="How it works" title="Four simple steps, fully online" center />
         <ol className="grid gap-6 md:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="relative text-center">
+            <li data-reveal data-reveal-delay={i * 90} key={s.title} className="relative text-center">
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-700"><s.icon className="h-6 w-6" aria-hidden /></span>
               <p className="mt-4 text-xs font-bold text-accent-700">STEP {i + 1}</p>
               <h3 className="mt-1 font-semibold">{s.title}</h3>
@@ -155,8 +157,8 @@ export default async function Home() {
         <div className="container-x">
           <SectionHeading eyebrow="Why choose us" title="Built around trust and clarity" />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY.map((w) => (
-              <div key={w.title} className="card p-6"><w.icon className="h-6 w-6 text-accent-600" aria-hidden /><h3 className="mt-3 font-semibold">{w.title}</h3><p className="mt-1.5 text-sm text-slate-600">{w.text}</p></div>
+            {WHY.map((w, i) => (
+              <div data-reveal data-reveal-delay={(i % 3) * 80} key={w.title} className="card p-6"><w.icon className="h-6 w-6 text-accent-600" aria-hidden /><h3 className="mt-3 font-semibold">{w.title}</h3><p className="mt-1.5 text-sm text-slate-600">{w.text}</p></div>
             ))}
           </div>
         </div>
@@ -168,7 +170,7 @@ export default async function Home() {
           <SectionHeading eyebrow="Client feedback" title="What our clients say" center />
           <div className="grid gap-5 md:grid-cols-3">
             {testimonials.map((t) => (
-              <figure key={t.id} className="card p-6">
+              <figure data-reveal key={t.id} className="card p-6">
                 <div className="flex gap-0.5 text-amber-400" aria-label={`${t.rating ?? 5} out of 5`}>{Array.from({ length: t.rating ?? 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" aria-hidden />)}</div>
                 <blockquote className="mt-3 text-slate-700">“{t.content}”</blockquote>
                 <figcaption className="mt-4 text-sm font-semibold text-slate-900">{t.name}{t.location && <span className="font-normal text-slate-500"> · {t.location}</span>}</figcaption>
@@ -206,7 +208,7 @@ export default async function Home() {
           <div><SectionHeading eyebrow="FAQs" title="Questions, answered" /><FaqList faqs={FAQS} /></div>
           <div id="contact">
             <SectionHeading eyebrow="Get in touch" title="Talk to an expert – free" sub="Tell us what you need. We will call you back with the right service and an exact price." />
-            <div className="card p-6"><EnquiryForm services={services.map((s) => ({ slug: s.slug, name: s.name }))} /></div>
+            <div data-reveal className="card p-6"><EnquiryForm services={services.map((s) => ({ slug: s.slug, name: s.name }))} /></div>
           </div>
         </div>
       </section>

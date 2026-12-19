@@ -2,10 +2,11 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { siteUrl } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { LedgerScene } from "@/components/site/ledger-scene";
 
 export function SectionHeading({ eyebrow, title, sub, center }: { eyebrow?: string; title: string; sub?: string; center?: boolean }) {
   return (
-    <div className={cn("mb-10 max-w-2xl", center && "mx-auto text-center")}>
+    <div data-reveal className={cn("mb-10 max-w-2xl", center && "mx-auto text-center")}>
       {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
       <h2 className="text-3xl font-bold sm:text-4xl">{title}</h2>
       {sub && <p className="mt-3 text-lg text-slate-600">{sub}</p>}
@@ -51,7 +52,7 @@ export function FaqList({ faqs, schema = true }: { faqs: { q: string; a: string 
 export function PageHero({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-brand-50/70 to-white">
-      <div className="bg-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+      <LedgerScene variant="band" className="scene-fade-band absolute inset-y-0 right-0 hidden w-[62%] md:block" />
       <div className="container-x relative py-12 sm:py-16">
         {children}
         <h1 className="text-3xl font-bold sm:text-5xl">{title}</h1>
